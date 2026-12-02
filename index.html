@@ -152,6 +152,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink);vertical-ali
 .gloss div{border:1px solid var(--line);border-radius:10px;padding:12px}
 .gloss b{display:block;margin-bottom:2px}
 .gloss p{margin:0;font-size:13.5px;color:var(--slate)}
+.gloss p strong{color:var(--ink);font-weight:800}
 details.faq{border-top:1px solid var(--line);padding:10px 0}
 details.faq summary{font-weight:700;cursor:pointer}
 details.faq p{margin:6px 0 0;color:var(--slate);font-size:14px;max-width:72ch}
@@ -681,6 +682,11 @@ function pHelp(D){
   return `<h1>Help & tour</h1><p class="sub">Everything you need to find your way around Muster, as ${L?'a learner':S.role==='admin'?'an administrator':'a unit leader'}.</p>
   <div class="help-hero"><div class="card" style="margin:0"><h2>Getting started</h2><p class="hint">${L?'Four things to do as a learner.':'Follow these in order the first time; after that, jump to whatever you need.'}</p><ol class="gs">${steps.map(([t,d,pg])=>`<li><div><b>${t}</b><span>${d}</span></div><a class="btn sm" href="#${pg}">Open</a></li>`).join('')}</ol></div>
   <div class="tourcard"><h2>Take the guided tour</h2><p>A step-by-step walk through the screens ${L?'a learner uses':'in the order you use them'}. It takes about two minutes, and you can leave at any time with Skip or Esc.</p><button class="btn pri" type="button" data-act="tour">Start the tour</button><p style="font-size:13px">You can restart it any time from <b>? Help</b> in the header.</p></div></div>
+  <div class="card"><h2>About the name \u201cMuster\u201d</h2><p class="hint">Why the platform is called Muster, and what the letters can stand for.</p>
+  <div class="gloss"><div><b>To muster</b><p>To assemble troops or a crew for inspection, roll call or deployment. A muster is a check of who is present and ready, which is what this platform does for your people.</p></div>
+  <div><b>To pass muster</b><p>To meet the required standard. Muster measures every person against the target level their role needs.</p></div>
+  <div><b>Where the word comes from</b><p>From the Latin <i>monstrare</i>, \u201cto show,\u201d by way of Old French <i>moustre</i>. Its long military use makes it a natural fit for defense and federal programs, and it reads just as well in any industry.</p></div>
+  <div><b>M\u00b7U\u00b7S\u00b7T\u00b7E\u00b7R</b><p><strong>M</strong>ission <strong>U</strong>nit <strong>S</strong>kills <strong>T</strong>raining &amp; <strong>E</strong>valuation <strong>R</strong>eadiness: the whole cycle, from what the mission needs to whether the unit is ready.</p></div></div></div>
   <div class="card"><h2>Key terms</h2><div class="gloss">${GLOSS.map(([t,d])=>`<div><b>${t}</b><p>${d}</p></div>`).join('')}</div></div>
   <div class="card"><h2>Common questions</h2>${FAQ.map(([q,a])=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
 }
