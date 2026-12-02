@@ -1,7 +1,7 @@
 <?php
 /**
  * ═══════════════════════════════════════════════════════════════════
- *  Muster — Human Readiness Platform  v2.1 (PHP + SQLite)
+ *  Muster — Human Readiness Platform  v2.2 (PHP + SQLite)
  *  Multi-client readiness programs, document sharing, e-mail notices,
  *  and user role management in ONE file.
  *  Developed by John H. Hinson III, PhD · NexaBridge AI
@@ -33,7 +33,7 @@ if (PHP_VERSION_ID < 80100 || !extension_loaded('pdo_sqlite')) {
 }
 
 const APP_NAME = 'Muster';
-const APP_VERSION = '2.1';
+const APP_VERSION = '2.2';
 const ROLES = ['admin' => 'Admin', 'leader' => 'Unit leader', 'learner' => 'Learner'];
 const BLOCKED_EXT = ['php','php3','php4','php5','php7','php8','phtml','phar','pht','phps','cgi','pl','py','rb','sh','bash','exe','dll','com','bat','cmd','msi','vbs','vbe','js','jse','mjs','wsf','wsh','ps1','psm1','scr','jar','htaccess','htpasswd','asp','aspx','jsp','shtml','svg','html','htm','xhtml','hta'];
 const INLINE_MIME = ['application/pdf','image/png','image/jpeg','image/gif','image/webp','text/plain','video/mp4','audio/mpeg'];
@@ -1070,6 +1070,21 @@ dialog#dlg::backdrop{background:rgba(10,14,20,.55)}
 @media(max-width:760px){#userNm{display:none}.row2{grid-template-columns:minmax(0,1fr)}#dlgBody{padding:16px}}
 a.btn{color:var(--ink)}a.btn.pri{color:var(--bg)}
 .stackf .checks label,.stackf .pick label{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:600;font-size:13.5px}
+/* knowledge graph (v2.2) */
+#mapFig{min-height:0}
+.kg text{stroke:none;paint-order:normal;font-family:Manrope,system-ui,sans-serif}
+.kg .khead{font-size:11px;font-weight:800;letter-spacing:.07em;fill:var(--slate)}
+.kg .kdom{font-size:11px;font-weight:800;letter-spacing:.06em;fill:var(--slate)}
+.kg .kname{font-size:13.5px;font-weight:700;fill:var(--ink)}
+.kg .kval{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.kg .krole{font-size:13.5px;font-weight:800;fill:var(--bg)}
+.kg .krsub{font-size:11.5px;font-weight:600;fill:var(--bg);opacity:.72}
+.kg .krow{fill:transparent}
+.kg .sn:hover .krow,.kg .sn.on .krow{fill:var(--panel)}
+.kg .lk{fill:none;opacity:.42;transition:opacity .15s}
+.kg .rn,.kg .sn{transition:opacity .15s}
+.kg.hl .lk{opacity:.06}.kg.hl .lk.on{opacity:.95}
+.kg.hl .rn,.kg.hl .sn{opacity:.3}.kg.hl .rn.on,.kg.hl .sn.on{opacity:1}
 </style></head><body>
 <div id="auth" hidden></div>
 <div class="app" hidden>
@@ -1440,23 +1455,48 @@ function pGraph(D){
   const rows=doms.map(d=>{const sk=t.skills.filter(s=>s.dom===d);return sk.map((s,i)=>{const v=D.cell('all',s.id);const src=pr.assets.filter(a=>a.skills.includes(s.id));const ls=pr.lessons.filter(l=>l.skill===s.id);const outs=pr.outcomes.filter(o=>o.skills.includes(s.id));const roles=t.roles.filter(r=>r.req[s.id]);
     return `<tr><td data-l="Domain">${i===0?`<b>${ESC(d)}</b>`:''}</td><td data-l="Skill"><b>${ESC(s.name)}</b></td><td class="num" data-l="Ready">${v===null?'<span class="no">not required</span>':`<b style="color:${toneCol(v)}">${v}%</b>`}</td><td data-l="Outcomes">${outs.length}</td><td data-l="Roles">${roles.map(r=>ESC(r.name)).join(', ')||'\u2014'}</td><td data-l="Sources"><div class="chips">${src.map(a=>`<span class="chip">${ESC(a.kind)}</span>`).join('')}${ls.map(l=>`<span class="chip">${l.published?'Lesson':'Draft'}</span>`).join('')}${roles.length&&!src.length&&!ls.length?'<span class="chip warn">No content</span>':''}</div></td></tr>`}).join('')}).join('');
   return `<h1>Knowledge graph: ${t.skills.length} skills in ${doms.length} domains.</h1><p class="sub">Every source, lesson and outcome is mapped to a taxonomy of domains and skills, and to the duty positions that need them. This is what the readiness model is built on.</p>
-  <div class="card"><div class="fig" id="mapFig" style="min-height:480px"></div><div class="legend"><span><i style="background:var(--teal)"></i>80%+ ready</span><span><i style="background:var(--amb)"></i>55\u201379%</span><span><i style="background:var(--red)"></i>Below 55%</span><span>Inner ring: roles \u00b7 outer ring: skills \u00b7 node size: people who need it</span></div></div>
+  <div class="card"><h2>Duty positions and the skills they need</h2><p class="hint">Each line links a duty position to a required skill. Thicker lines mean a higher target level; colour shows how many people are at target. Hover a position or skill to trace its links.</p><div class="fig" id="mapFig"></div><div class="legend"><span><i style="background:var(--teal)"></i>80%+ ready</span><span><i style="background:var(--amb)"></i>55\u201379%</span><span><i style="background:var(--red)"></i>Below 55%</span><span>Bars: share of people at target on each skill</span></div></div>
   <div class="card"><h2>Taxonomy</h2><div class="scroll"><table class="stack"><thead><tr><th>Domain</th><th>Skill</th><th class="num">Ready</th><th>Outcomes</th><th>Duty positions</th><th>Sources</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 function drawMap(D){
   const s=document.getElementById('mapFig');if(!s)return;
-  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(W<80||H<80)return;const cx=W/2,cy=H/2,R=Math.min(W,H)/2;
-    const r1=R*.34,r2=R*.74;const roles=D.t.roles,sk=D.used;
-    const rp=roles.map((r,i)=>{const a=-Math.PI/2+i/roles.length*2*Math.PI+.4;return {r,x:cx+r1*Math.cos(a),y:cy+r1*Math.sin(a)}});
-    const sp=sk.map((k,i)=>{const a=-Math.PI/2+i/sk.length*2*Math.PI;const need=D.people.filter(p=>p.scores[k.id]).length;return {k,a,need,v:D.cell('all',k.id),x:cx+r2*Math.cos(a),y:cy+r2*Math.sin(a)}});
-    const maxN=Math.max(...sp.map(p=>p.need),1);
-    let e='';rp.forEach(a=>sp.forEach(b=>{if(a.r.req[b.k.id])e+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${toneCol(b.v)}" stroke-opacity=".35" stroke-width="${1+a.r.req[b.k.id]*.6}"/>`}));
-    const small=W<520;
-    const skN=sp.map(p=>{const rad=8+14*p.need/maxN;const right=Math.cos(p.a)>.15,left=Math.cos(p.a)<-.15;const lx=p.x+(right?rad+6:left?-rad-6:0),ly=p.y+(right||left?4:(Math.sin(p.a)<0?-rad-6:rad+15));
-      const nm=small&&p.k.name.length>14?p.k.name.slice(0,13)+'\u2026':p.k.name;
-      return `<circle cx="${p.x}" cy="${p.y}" r="${rad}" fill="${toneCol(p.v)}"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" stroke="none">${p.v}</text><text x="${lx}" y="${ly}" text-anchor="${right?'start':left?'end':'middle'}" font-size="${small?11:13}" font-weight="700" fill="var(--ink)">${ESC(nm)}</text>`}).join('');
-    const rN=rp.map(p=>`<rect x="${p.x-48}" y="${p.y-14}" width="96" height="28" rx="14" fill="var(--ink)"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--bg)" stroke="none">${ESC(p.r.name.length>14?p.r.name.slice(0,13)+'\u2026':p.r.name)}</text>`).join('');
-    s.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${e}<circle cx="${cx}" cy="${cy}" r="34" fill="var(--yel)"/><text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="16" font-weight="800" fill="#101418" stroke="none">${D.overall}%</text><text x="${cx}" y="${cy+13}" text-anchor="middle" font-size="10" font-weight="700" fill="#101418" stroke="none">ready</text>${rN}${skN}</svg>`};
+  const roles=D.t.roles;const doms=[...new Set(D.used.map(k=>k.dom))];
+  const rows=[];doms.forEach(d=>{rows.push({h:d});D.used.filter(k=>k.dom===d).forEach(k=>rows.push({k,v:D.cell('all',k.id)||0,need:D.people.filter(p=>p.scores[k.id]).length}))});
+  const RH=36,HH=30,TOP=40,BOT=10;
+  const H=Math.max(TOP+rows.reduce((a,r)=>a+(r.h?HH:RH),0)+BOT,TOP+roles.length*58+BOT);
+  s.style.minHeight=s.style.height=H+'px';
+  const trunc=(t,px,cw)=>{const n=Math.max(4,Math.floor(px/cw));return t.length>n?t.slice(0,n-1)+'\u2026':t};
+  const draw=()=>{
+    const W=s.clientWidth;if(W<240)return;const sm=W<680;
+    const padL=4,padR=4,rw=sm?Math.min(128,W*.34):Math.min(210,W*.22);
+    const barW=sm?0:Math.min(150,W*.13),valW=46,lw=sm?Math.min(170,W*.36):Math.min(250,W*.22);
+    const xN=W-padR-(barW?barW+14:0)-valW-lw-16,xL=xN+14,xV=xL+lw+valW,xB=xV+14;
+    let y=TOP;const sp={};
+    const right=rows.map(r=>{
+      if(r.h){const yy=y+HH-9;y+=HH;return `<text x="${xN-7}" y="${yy}" class="kdom">${ESC(r.h.toUpperCase())}</text><line x1="${xN-7}" x2="${W-padR}" y1="${yy+6}" y2="${yy+6}" stroke="var(--line)"/>`}
+      const cy=y+RH/2;y+=RH;sp[r.k.id]={y:cy,v:r.v};const c=toneCol(r.v);
+      return `<g class="sn" data-s="${r.k.id}"><title>${ESC(r.k.name)}: ${r.v}% of ${r.need} people at target</title><rect x="${xN-10}" y="${cy-RH/2+2}" width="${W-padR-xN+10}" height="${RH-4}" rx="7" class="krow"/>
+        <circle cx="${xN}" cy="${cy}" r="6.5" fill="${c}" stroke="var(--bg)" stroke-width="2"/>
+        <text x="${xL}" y="${cy+4.5}" class="kname">${ESC(trunc(r.k.name,lw,7.3))}</text>
+        <text x="${xV}" y="${cy+4.5}" text-anchor="end" class="kval" fill="${c}">${r.v}%</text>
+        ${barW?`<rect x="${xB}" y="${cy-4}" width="${barW}" height="8" rx="4" fill="var(--panel)"/><rect x="${xB}" y="${cy-4}" width="${Math.max(4,barW*r.v/100)}" height="8" rx="4" fill="${c}"/>`:''}</g>`}).join('');
+    const span=H-TOP-BOT,step=span/roles.length;
+    const rp=roles.map((r,i)=>{const ps=D.people.filter(p=>p.role.id===r.id);const rd=ps.length?Math.round(ps.reduce((a,p)=>a+p.ready,0)/ps.length):0;return {r,y:TOP+step*(i+.5),rd,n:Object.keys(r.req).filter(k=>sp[k]).length}});
+    const x1=padL+rw,x2=xN-8,xm=(x1+x2)/2;
+    const links=rp.flatMap(a=>Object.entries(a.r.req).filter(([k])=>sp[k]).map(([k,l])=>`<path class="lk" data-r="${a.r.id}" data-s="${k}" d="M${x1} ${a.y.toFixed(1)}C${xm} ${a.y.toFixed(1)} ${xm} ${sp[k].y} ${x2} ${sp[k].y}" stroke="${toneCol(sp[k].v)}" stroke-width="${(1+l*.55).toFixed(2)}"/>`)).join('');
+    const left=rp.map(a=>`<g class="rn" data-r="${a.r.id}"><title>${ESC(a.r.name)}: ${a.n} required skills, ${a.rd}% average readiness</title><rect x="${padL}" y="${(a.y-21).toFixed(1)}" width="${rw}" height="42" rx="10" fill="var(--ink)"/>
+      <rect x="${padL+rw-6}" y="${(a.y-21).toFixed(1)}" width="6" height="42" fill="${toneCol(a.rd)}" clip-path="inset(0 round 0 10px 10px 0)"/>
+      <text x="${padL+12}" y="${(a.y-3).toFixed(1)}" class="krole">${ESC(trunc(a.r.name,rw-26,7.6))}</text>
+      <text x="${padL+12}" y="${(a.y+13).toFixed(1)}" class="krsub">${sm?`${a.rd}% ready`:`${a.n} skills \u00b7 ${a.rd}% ready`}</text></g>`).join('');
+    const head=`<text x="${padL}" y="18" class="khead">DUTY POSITIONS</text><text x="${xN-7}" y="18" class="khead">SKILLS BY DOMAIN</text><text x="${xV}" y="18" text-anchor="end" class="khead">READY</text>${barW?`<text x="${xB}" y="18" class="khead">PEOPLE AT TARGET</text>`:''}`;
+    s.innerHTML=`<svg class="kg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Knowledge graph: ${roles.length} duty positions linked to ${D.used.length} required skills">${head}<g>${links}</g>${right}${left}</svg>`;
+  };
+  s.onmouseover=e=>{const svg=s.querySelector('svg');if(!svg)return;const g=e.target.closest('[data-r],[data-s]');svg.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+    if(!g||!g.closest('.rn,.sn')){svg.classList.remove('hl');return}
+    const r=g.closest('.rn'),k=g.closest('.sn');svg.classList.add('hl');
+    svg.querySelectorAll('.lk').forEach(p=>{if((r&&p.dataset.r===r.dataset.r)||(k&&p.dataset.s===k.dataset.s)){p.classList.add('on');svg.querySelector(`.sn[data-s="${p.dataset.s}"]`).classList.add('on');svg.querySelector(`.rn[data-r="${p.dataset.r}"]`).classList.add('on')}});
+    (r||k).classList.add('on')};
+  s.onmouseleave=()=>{const svg=s.querySelector('svg');if(svg){svg.classList.remove('hl');svg.querySelectorAll('.on').forEach(x=>x.classList.remove('on'))}};
   const ro2=new ResizeObserver(draw);ro2.observe(s);
 }
 
