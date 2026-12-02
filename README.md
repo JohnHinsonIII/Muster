@@ -7,6 +7,7 @@ A single-file web app that demonstrates a multi-client workforce readiness platf
 
 ## Features
 - **Clients & projects** – any number of clients, each with its own readiness projects (programs). Every project keeps separate outcomes, skills, sources, lessons, assessments, sign-offs and remediation. Switch from the header.
+- **Sample clients** – Ironside Defense Group (2 projects), Northfield Therapeutics, Ridgeline Power Co-op, Crossway Freight, and the **Federal Benefits Services Agency** with three projects: **DevSecOps**, **IT Help Desk** and **Customer Service Call Center**. Each has its own units, roles, skills, outcomes, sources, lesson and readiness check.
 - **Readiness dashboard** – overall readiness, biggest gap, unit × skill readiness board, knowledge-vs-confidence quadrant (Mastery, Doubt, Misinformed, Uninformed).
 - **Readiness Engine** – the six steps as a live pipeline, outcomes at risk, and recommended next actions.
 - **1 · Outcomes & roles** – performance outcomes linked to skills; duty positions mapped to skills with target levels 1–5; editable skill library.
