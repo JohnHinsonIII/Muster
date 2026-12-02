@@ -1,0 +1,442 @@
+<title>Muster Readiness Platform</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a readiness command console for training leaders
+   IDEA a unit readiness board: rows of units, columns of skills, every cell a pass rate
+   PICTURE the live readiness heatmap plus a knowledge-vs-confidence quadrant of every person
+   COLOUR white, ink #101418, yellow slab #ffd84a behind the key figure, slate; status red/amber/teal
+   TYPE Manrope 800 display + Manrope text
+   LAYOUT sidebar nav + main; first screen = finding title, KPI row, heatmap + quadrant side by side; phone: tabs on top, stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--panel:light-dark(#f6f7f9,#171c22);--ink:light-dark(#101418,#eef1f4);--slate:light-dark(#5b6672,#9aa5b1);--line:light-dark(#e3e6ea,#2a313a);--yel:#ffd84a;--red:light-dark(#d93a3f,#ff6b6f);--amb:light-dark(#c98500,#f5b83d);--teal:light-dark(#0f8f80,#3fd0bd);--blue:light-dark(#3557d4,#7f9cff);--grey:light-dark(#8a939c,#6d7782);--redbg:light-dark(#fde8e8,#3a1d20);--ambbg:light-dark(#fff3d6,#3a2f14);--tealbg:light-dark(#dcf5f1,#123631)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100%}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px max(2vw,16px,env(safe-area-inset-right,0px)) 12px max(2vw,16px,env(safe-area-inset-left,0px));padding-top:calc(12px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em;margin-right:auto}
+.brand svg{width:30px;height:30px}
+.brand small{font-weight:600;font-size:13px;color:var(--slate);letter-spacing:0}
+.ctl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--slate)}
+select,input[type=text],input[type=date]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px;min-height:38px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 12px;font-weight:700;font-size:13.5px;cursor:pointer;min-height:36px}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.sm{padding:4px 9px;min-height:30px;font-size:12.5px}
+nav{border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+nav a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:8px;color:var(--slate);text-decoration:none;font-weight:700;font-size:14px}
+nav a:hover{color:var(--ink);background:var(--panel)}
+nav a.on{background:var(--ink);color:var(--bg)}
+nav .step{font-size:12px;font-weight:800;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:1.5px solid currentColor}
+nav .foot{margin-top:auto;font-size:12px;color:var(--slate);padding:12px;line-height:1.45}
+main{overflow:auto;padding:22px max(3vw,16px,env(safe-area-inset-right,0px)) 40px max(3vw,16px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(26px,3.2vw,38px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px;font-weight:800;max-width:30ch}
+h2{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--slate);margin:0 0 18px;max-width:72ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-bottom:16px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--slate)}
+.kpi.hero{background:var(--yel);border-color:var(--yel);color:#101418}
+.kpi.hero span{color:#3d3a2a}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.card+.card{margin-top:16px}
+.grid2>.card+.card{margin-top:0}
+.hint{font-size:13px;color:var(--slate);margin:0 0 12px}
+.scroll{overflow-x:auto}
+.heat{display:grid;gap:4px;font-size:12.5px;min-width:560px}
+.heat .h{font-weight:700;color:var(--slate);font-size:12px;line-height:1.2;padding:4px 6px 4px 2px;display:flex;align-items:flex-end;hyphens:auto;overflow-wrap:anywhere}
+.heat .u{font-weight:700;padding:8px 6px 8px 0;display:flex;align-items:center;white-space:nowrap}
+.cell{border-radius:5px;padding:9px 4px;text-align:center;font-weight:800;cursor:pointer;border:0;font-size:12.5px;font-variant-numeric:tabular-nums}
+.cell.na{background:var(--panel);color:var(--grey);cursor:default;font-weight:600}
+.lo{background:var(--redbg);color:var(--red)}.mid{background:var(--ambbg);color:var(--amb)}.hi{background:var(--tealbg);color:var(--teal)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--slate);margin-top:10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.fig{position:relative;min-height:320px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Manrope,sans-serif}
+.bars .row{display:grid;grid-template-columns:max-content minmax(0,1fr) 3.2em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.bars .track{height:12px;border-radius:6px;background:var(--panel);overflow:hidden}
+.bars .fill{height:100%;border-radius:6px}
+.bars .v{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:12.5px;color:var(--slate);font-weight:700;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.q-mastery{background:var(--tealbg);color:var(--teal)}.q-doubt{background:light-dark(#e6ebff,#1d2546);color:var(--blue)}.q-mis{background:var(--redbg);color:var(--red)}.q-un{background:var(--panel);color:var(--slate)}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:4px}
+.lvl{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.lvl button{border:0;background:transparent;padding:4px 8px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--slate)}
+.lvl button.on{background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:3px 4px 3px 10px;font-size:13px;font-weight:600}
+.chip button{border:0;background:var(--panel);border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:12px;line-height:1}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.col{background:var(--panel);border-radius:10px;padding:10px;min-height:120px}
+.col h3{font-size:13px;margin:2px 4px 10px;color:var(--slate);display:flex;justify-content:space-between}
+.iv{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;font-size:13.5px}
+.iv b{display:block;font-size:14px}
+.iv .meta{color:var(--slate);font-size:12.5px;margin:3px 0 8px}
+.gain{color:var(--teal);font-weight:800}
+.quiz{max-width:640px}
+.qtext{font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.3;margin:6px 0 14px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-weight:600;font-size:15px}
+.opt:hover{border-color:var(--ink)}
+.opt.sel{border-color:var(--ink);background:var(--panel)}
+.conf{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.progress{height:6px;background:var(--panel);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.progress div{height:100%;background:var(--ink)}
+.matrix td,.matrix th{text-align:center}.matrix td:first-child,.matrix th:first-child{text-align:left}
+.ok{color:var(--teal);font-weight:800}.no{color:var(--grey)}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:9px;padding:8px 12px;font-weight:800;cursor:pointer;background:var(--bg)}
+.badge.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.note{font-size:12.5px;color:var(--slate);margin-top:14px}
+.row-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.empty{padding:22px;text-align:center;color:var(--slate);font-size:14px}
+@media(max-width:980px){.grid2{grid-template-columns:minmax(0,1fr)}.grid2>.card+.card{margin-top:0}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}nav{flex-direction:row;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px;overflow-x:auto}nav a{white-space:nowrap;padding:8px 10px}nav .foot{display:none}.board{grid-template-columns:minmax(0,1fr)}.brand small{display:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--slate);font-size:12.5px}}
+</style>
+
+<div class="app">
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#101418"/><rect x="6" y="18" width="4" height="8" rx="1" fill="#ffd84a"/><rect x="12" y="13" width="4" height="13" rx="1" fill="#ffd84a"/><rect x="18" y="9" width="4" height="17" rx="1" fill="#ffd84a"/><rect x="24" y="5" width="2.5" height="21" rx="1" fill="#fff"/></svg>Muster <small>Human readiness platform</small></div>
+  <label class="ctl" for="tplSel">Organization <select id="tplSel"></select></label>
+  <label class="ctl" for="roleSel">View as <select id="roleSel"><option value="admin">Admin</option><option value="leader">Unit leader</option><option value="learner">Learner</option></select></label>
+  <button class="btn sm" id="resetBtn" type="button">Reset demo</button>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+
+<script>
+{
+const ESC=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash=s=>{let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const clamp=v=>Math.max(3,Math.min(99,Math.round(v)));
+const TARGET=[0,40,50,60,75,90];
+const LVL_NAME=['','Aware','Basic','Proficient','Advanced','Expert'];
+const FIRST=['Ava','Marcus','Jada','Ethan','Priya','Luis','Kendra','Omar','Grace','Tyrell','Mei','Caleb','Nadia','Andre','Sofia','Darius','Hannah','Ravi','Brooke','Isaiah','Leah','Victor','Tasha','Noah'];
+const LAST=['Reyes','Okafor','Bennett','Nguyen','Patel','Carter','Brooks','Haddad','Kim','Wallace','Moreno','Price','Diaz','Foster','Hughes','Ortiz','Sullivan','Banks','Coleman','Rivera'];
+
+const TEMPLATES={
+ defense:{name:'Task Force Ironside (Defense)',mission:'Combined-arms live-fire certification',units:['Alpha Co','Bravo Co','Charlie Co','HHC'],
+  skills:[['tccc','Combat casualty care','Medical'],['medevac','9-line MEDEVAC','Medical'],['landnav','Land navigation','Movement'],['comms','Radio procedures','Comms'],['pmcs','Vehicle PMCS','Maintenance'],['weapons','Weapons qualification','Lethality'],['salute','SALUTE spot reports','Comms'],['cbrn','CBRN defense','Survivability']],
+  roles:[['sl','Squad leader',{landnav:4,comms:4,salute:4,medevac:4,tccc:3,weapons:4}],['rif','Rifleman',{weapons:4,tccc:3,salute:3,landnav:3,cbrn:3}],['med','Combat medic',{tccc:5,medevac:5,comms:3,cbrn:3}],['crew','Vehicle crewman',{pmcs:4,comms:3,weapons:3,cbrn:3}]],
+  quiz:[['medevac','On a 9-line MEDEVAC request, what goes on Line 1?',['Location of the pickup site','Number of patients by precedence','Special equipment required','Method of marking the pickup site'],0],
+   ['tccc','During Tactical Field Care, where should a limb tourniquet go?',['Directly over the nearest joint','2–3 inches above the wound, not over a joint','Below the wound, toward the hand or foot','Wherever the bleeding is easiest to reach'],1],
+   ['salute','In a SALUTE spot report, the first S stands for:',['Situation','Size','Sector','Signal'],1],
+   ['landnav','When reading a military grid coordinate, you read:',['Up, then right','Right, then up','Left, then down','The northing first'],1],
+   ['comms','In radio procedure, “Over” means:',['My transmission is ended; no answer expected','My transmission is ended; I expect a response','Repeat your last transmission','Wait for further traffic'],1]]},
+ life:{name:'Northfield Therapeutics (Life Sciences)',mission:'Immunology launch field readiness',units:['Northeast','Southeast','Central','West'],
+  skills:[['clin','Clinical data fluency','Product'],['ae','Adverse event reporting','Compliance'],['label','On-label messaging','Compliance'],['call','HCP call planning','Selling'],['hipaa','Privacy & HIPAA','Compliance'],['sunshine','Transparency reporting','Compliance'],['objection','Objection handling','Selling'],['trials','Trial design literacy','Product']],
+  roles:[['rep','Sales rep',{clin:3,ae:4,label:5,call:4,objection:4,hipaa:3}],['kam','Key account manager',{clin:4,label:5,call:4,objection:4,sunshine:4}],['msl','Medical science liaison',{clin:5,trials:5,ae:4,hipaa:4}],['ft','Field trainer',{clin:4,ae:5,label:5,objection:5,sunshine:3}]],
+  quiz:[['ae','A physician mentions a patient had a rash after starting your product. You:',['Do nothing unless the doctor says the drug caused it','Report it to drug safety within the company’s required timeline','Ask the physician to file it with the FDA instead','Note it for your next quarterly review'],1],
+   ['label','A physician asks about an unapproved use of your product. You should:',['Share the latest off-label data you have','Decline to promote it and offer a Medical Information referral','Explain how other doctors are using it','Leave samples so they can try it'],1],
+   ['hipaa','HIPAA primarily protects:',['Marketing materials','Protected health information','Clinical trial designs','Pricing contracts'],1],
+   ['sunshine','The Sunshine Act (Open Payments) requires manufacturers to:',['Disclose list prices to patients','Report payments and transfers of value to physicians and teaching hospitals','Register every rep with the FDA','Publish all sales call notes'],1],
+   ['trials','The main purpose of a Phase III trial is to:',['Find a safe starting dose in a small group','Confirm effectiveness and monitor side effects in a large population','Study the drug only in animals','Track long-term use after approval'],1]]},
+ util:{name:'Ridgeline Power Co-op (Utilities)',mission:'Storm-season distribution crew readiness',units:['North Crew','South Crew','Substation Team','Storm Response'],
+  skills:[['mad','Minimum approach distance','Electrical safety'],['loto','Lockout / tagout','Electrical safety'],['ground','Testing & grounding','Electrical safety'],['downed','Downed-line response','Public safety'],['arc','Arc-flash PPE','Electrical safety'],['switching','Switching orders','Operations'],['rescue','Pole-top rescue','Emergency'],['outage','Outage restoration','Operations']],
+  roles:[['jl','Journeyman lineworker',{mad:5,loto:4,ground:5,downed:4,arc:4,rescue:4,outage:4}],['al','Apprentice lineworker',{mad:4,loto:4,ground:3,downed:4,arc:3,rescue:3}],['sub','Substation technician',{loto:5,arc:5,switching:4,ground:4}],['disp','System dispatcher',{switching:5,outage:5,downed:3}]],
+  quiz:[['mad','Without approved insulating equipment, a qualified worker must:',['Stay outside the minimum approach distance for that voltage','Work within arm’s reach if gloves are dry','Keep one foot on the ground at all times','Notify dispatch after contact'],0],
+   ['loto','After applying your lock and tag, the next step is to:',['Begin work immediately','Verify zero energy by trying or testing','Remove the tag to keep it clean','Restore power briefly to confirm'],1],
+   ['ground','Until tested and grounded, a de-energized line should be treated as:',['Safe if the breaker is open','Energized','Safe for apprentices only','Safe after 10 minutes'],1],
+   ['downed','To move away from a downed line on energized ground, you should:',['Run with long strides','Shuffle with feet together, never lifting them apart','Crawl on hands and knees','Jump with both feet'],1],
+   ['arc','Arc-rated clothing is rated in:',['Volts','Amps','Calories per square centimeter','Ohms'],2]]},
+ freight:{name:'Crossway Freight (Logistics)',mission:'Peak-season network readiness',units:['Columbus DC','Indianapolis DC','Louisville Hub','Linehaul Fleet'],
+  skills:[['fifo','Inventory rotation','Warehouse'],['bol','Shipping documents','Documentation'],['hos','Hours of service','Compliance'],['xdock','Cross-dock flow','Warehouse'],['osd','OS&D handling','Documentation'],['forklift','Forklift safety','Safety'],['hazmat','Hazmat awareness','Safety'],['scan','Scanner workflows','Systems']],
+  roles:[['dock','Dock associate',{fifo:3,xdock:4,forklift:4,scan:4,osd:3}],['sup','Shift supervisor',{fifo:4,xdock:4,osd:4,hazmat:4,bol:4}],['drv','Linehaul driver',{hos:5,bol:4,hazmat:4,osd:3}],['ic','Inventory control',{fifo:5,scan:5,osd:4,bol:3}]],
+  quiz:[['fifo','FIFO inventory rotation means:',['First in, first out','Fastest item, first out','Final inventory, first order','Fill in from outbound'],0],
+   ['bol','A bill of lading serves as:',['An employee timesheet','A receipt and contract between shipper and carrier','A customs tax form only','A forklift inspection record'],1],
+   ['hos','Under FMCSA rules, after 10 hours off duty a property-carrying driver may drive up to:',['8 hours','10 hours','11 hours','14 hours'],2],
+   ['xdock','Cross-docking means:',['Storing freight long-term in racks','Moving freight from inbound to outbound with little or no storage','Inspecting trailers at the gate','Loading two trailers at once'],1],
+   ['osd','On a delivery receipt, OS&D stands for:',['Over, short and damaged','Outbound shipping and delivery','Order status and dispatch','Overnight storage and dock'],0]]}
+};
+
+const KEY='muster.v1';
+const fresh=()=>({tpl:'defense',role:'admin',unit:'all',custom:{},ivs:{},quiz:{},sso:'Okta',il:'IL4',mfa:true,mobile:true});
+let S=fresh();
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j)S=Object.assign(fresh(),j)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let quizRun=null;
+
+function tpl(){
+  const T=TEMPLATES[S.tpl];
+  const c=S.custom[S.tpl];
+  const skills=(c&&c.skills)||T.skills.map(([id,name,dom])=>({id,name,dom}));
+  const roles=(c&&c.roles)||T.roles.map(([id,name,req])=>({id,name,req:{...req}}));
+  return {...T,skills,roles};
+}
+function editTpl(fn){const t=tpl();const c={skills:t.skills.map(s=>({...s})),roles:t.roles.map(r=>({...r,req:{...r.req}}))};fn(c);S.custom[S.tpl]=c;save();render()}
+const ivList=()=>(S.ivs[S.tpl]=S.ivs[S.tpl]||[]);
+const quizRes=()=>(S.quiz[S.tpl]=S.quiz[S.tpl]||{});
+
+function quad(k,c){return k>=60?(c>=60?'mastery':'doubt'):(c>=60?'mis':'un')}
+const QN={mastery:'Mastery',doubt:'Doubt',mis:'Misinformed',un:'Uninformed'};
+const QC={mastery:'var(--teal)',doubt:'var(--blue)',mis:'var(--red)',un:'var(--grey)'};
+const QCLS={mastery:'q-mastery',doubt:'q-doubt',mis:'q-mis',un:'q-un'};
+const tone=p=>p>=80?'hi':p>=55?'mid':'lo';
+const toneCol=p=>p>=80?'var(--teal)':p>=55?'var(--amb)':'var(--red)';
+
+function compute(){
+  const t=tpl();const ivs=ivList().filter(i=>i.status==='done');const qr=quizRes();
+  const people=[];
+  t.units.forEach((u,ui)=>t.roles.forEach((r,ri)=>{
+    const n=2+(hash(S.tpl+u+r.id)%2);
+    for(let i=0;i<n;i++){
+      const isYou=ui===0&&ri===1&&i===0;
+      const pid=S.tpl+u+r.id+i;const h=hash(pid);
+      const name=isYou?'You':FIRST[h%FIRST.length]+' '+LAST[(h>>5)%LAST.length];
+      const ability=(h%30)-12;
+      const scores={};
+      Object.keys(r.req).forEach(sid=>{
+        const ub=(hash(S.tpl+u+sid)%46)-24;
+        const n1=(hash(pid+sid)%40)-20,n2=(hash(sid+pid+'c')%56)-28;
+        let k=clamp(71+ub+ability+n1),c=clamp(k+n2);
+        ivs.forEach(iv=>{if(iv.unit===u&&iv.skill===sid){
+          if(iv.type==='train'){k+=(100-k)*.7;c+=(100-c)*.5}
+          else if(iv.type==='correct'){k+=(100-k)*.72;c+=(k-c)*.7}
+          else{c+=(100-c)*.7;k+=(100-k)*.35}
+          k=clamp(k);c=clamp(c)}});
+        if(isYou&&qr[sid]){k=qr[sid].k;c=qr[sid].c}
+        const p=clamp(.72*k+.28*c+((hash(pid+sid+'p')%10)-5));
+        scores[sid]={k,c,p,q:quad(k,c),target:TARGET[r.req[sid]],met:p>=TARGET[r.req[sid]]};
+      });
+      const vals=Object.values(scores);
+      people.push({id:pid,name,unit:u,role:r,isYou,scores,ready:vals.length?Math.round(100*vals.filter(v=>v.met).length/vals.length):100});
+    }
+  }));
+  const used=t.skills.filter(s=>t.roles.some(r=>r.req[s.id]));
+  const cell=(u,sid)=>{let tot=0,met=0;people.forEach(p=>{if((u==='all'||p.unit===u)&&p.scores[sid]){tot++;if(p.scores[sid].met)met++}});return tot?Math.round(100*met/tot):null};
+  const pairs=people.flatMap(p=>Object.values(p.scores));
+  const overall=pairs.length?Math.round(100*pairs.filter(v=>v.met).length/pairs.length):0;
+  const unitScore=u=>{const ps=people.filter(p=>p.unit===u).flatMap(p=>Object.values(p.scores));return ps.length?Math.round(100*ps.filter(v=>v.met).length/ps.length):0};
+  const gaps=[];
+  t.units.forEach(u=>used.forEach(s=>{
+    const ps=people.filter(p=>p.unit===u&&p.scores[s.id]);if(!ps.length)return;
+    const miss=ps.filter(p=>!p.scores[s.id].met);const pct=Math.round(100*(ps.length-miss.length)/ps.length);
+    if(pct>=80)return;
+    const qc={mastery:0,doubt:0,mis:0,un:0};miss.forEach(p=>qc[p.scores[s.id].q]++);
+    const why=qc.mis>0&&qc.mis>=qc.un*.6?'mis':(qc.un>=qc.doubt?'un':'doubt');
+    gaps.push({unit:u,skill:s,pct,people:ps.length,miss:miss.length,qc,why,sev:(80-pct)*(why==='mis'?1.5:1)});
+  }));
+  gaps.sort((a,b)=>b.sev-a.sev);
+  return {t,people,used,cell,overall,unitScore,gaps,pairs};
+}
+
+const FIX={mis:{type:'correct',label:'Corrective micro-lesson + re-check',why:'Confident but wrong — the riskiest gap. Correct the misconception first.'},
+  un:{type:'train',label:'Targeted training module',why:'Low knowledge and they know it. Teach the material.'},
+  doubt:{type:'coach',label:'Practice reps & coaching',why:'They know it but hesitate. Build confidence with reps.'}};
+const TYPE_NAME={correct:'Corrective lesson',train:'Training module',coach:'Coaching reps'};
+
+/* ---------- pages ---------- */
+const PAGES=[['dashboard','Readiness','◎'],['define','Define','1'],['measure','Measure','2'],['intervene','Intervene','3'],['map','Capability map','◇'],['security','Security & access','⚿']];
+const ALLOW={admin:['dashboard','define','measure','intervene','map','security'],leader:['dashboard','define','measure','intervene','map'],learner:['dashboard','measure']};
+let page='dashboard';
+
+function navHTML(){
+  return ALLOW[S.role].map(id=>{const p=PAGES.find(x=>x[0]===id);const step=/\d/.test(p[2]);
+    return `<a href="#${id}" class="${page===id?'on':''}">${step?`<span class="step">${p[2]}</span>`:`<span class="step" style="border:0">${p[2]}</span>`}${p[1]}</a>`}).join('')+
+    `<div class="foot">Sample organizations and data for demonstration. Workflow: define requirements, measure people, intervene on gaps.</div>`;
+}
+
+function heatHTML(D,clickable){
+  const cols=D.used.length;
+  let h=`<div class="scroll"><div class="heat" style="grid-template-columns:max-content repeat(${cols},minmax(64px,1fr))"><div class="h"></div>`;
+  h+=D.used.map(s=>`<div class="h" title="${ESC(s.name)}">${ESC(s.name)}</div>`).join('');
+  D.t.units.forEach(u=>{h+=`<div class="u">${ESC(u)}</div>`+D.used.map(s=>{const v=D.cell(u,s.id);return v===null?`<div class="cell na">—</div>`:`<button class="cell ${tone(v)}" data-act="gap" data-u="${ESC(u)}" data-s="${s.id}" title="${ESC(u)} · ${ESC(s.name)}: ${v}% at target">${v}%</button>`}).join('')});
+  return h+`</div></div><div class="legend"><span><i style="background:var(--tealbg);outline:1px solid var(--teal)"></i>80%+ at target</span><span><i style="background:var(--ambbg);outline:1px solid var(--amb)"></i>55–79%</span><span><i style="background:var(--redbg);outline:1px solid var(--red)"></i>Below 55%</span><span>Click a cell to plan an intervention</span></div>`;
+}
+
+function pDashboard(D){
+  if(S.role==='learner')return pMine(D);
+  const worst=D.gaps[0];const units=D.t.units.map(u=>[u,D.unitScore(u)]).sort((a,b)=>a[1]-b[1]);
+  const qc={mastery:0,doubt:0,mis:0,un:0};D.pairs.forEach(v=>qc[v.q]++);
+  const open=ivList().filter(i=>i.status!=='done').length;
+  const title=worst?`${D.overall}% mission ready. ${worst.unit} on ${worst.skill.name} is the biggest gap.`:`${D.overall}% mission ready. No unit is below 80% on any skill.`;
+  return `<h1>${ESC(title)}</h1><p class="sub">${ESC(D.t.name)} · ${ESC(D.t.mission)} · ${D.people.length} people across ${D.t.units.length} units, measured on knowledge, confidence and proficiency.</p>
+  <div class="kpis"><div class="kpi hero"><b>${D.overall}%</b><span>Skills at target proficiency</span></div>
+  <div class="kpi"><b>${Math.round(100*qc.mastery/D.pairs.length)}%</b><span>Mastery: right and sure</span></div>
+  <div class="kpi"><b style="color:var(--red)">${qc.mis}</b><span>Misinformed: sure but wrong</span></div>
+  <div class="kpi"><b>${D.gaps.length}</b><span>Unit-skill gaps under 80%</span></div>
+  <div class="kpi"><b>${open}</b><span>Interventions in flight</span></div></div>
+  <div class="grid2"><div class="card"><h2>Readiness board</h2><p class="hint">Share of people in each unit who meet their role’s target on each skill.</p>${heatHTML(D)}</div>
+  <div class="card"><h2>Where the gaps come from</h2><p class="hint">Every person-skill plotted by knowledge and confidence. Red dots are the dangerous ones.</p><div class="fig" id="quadFig"></div></div></div>
+  <div class="card" style="margin-top:16px"><h2>Readiness by unit</h2><div class="bars">${units.map(([u,v])=>`<div class="row"><span>${ESC(u)}</span><div class="track"><div class="fill" style="width:${v}%;background:${toneCol(v)}"></div></div><span class="v">${v}%</span></div>`).join('')}</div></div>`;
+}
+
+function pMine(D){
+  const me=D.people.find(p=>p.isYou);const t=D.t;
+  const rows=Object.entries(me.scores).map(([sid,v])=>{const s=t.skills.find(x=>x.id===sid);return `<tr><td data-l="Skill"><b>${ESC(s.name)}</b></td><td class="num" data-l="Knowledge">${v.k}</td><td class="num" data-l="Confidence">${v.c}</td><td class="num" data-l="Proficiency">${v.p} / ${v.target}</td><td data-l="Status"><span class="pill ${QCLS[v.q]}">${QN[v.q]}</span> ${v.met?'<span class="ok">✓ ready</span>':'<span class="no">below target</span>'}</td></tr>`}).join('');
+  const taken=Object.keys(quizRes()).length;
+  return `<h1>You are ${me.ready}% ready for your role as ${ESC(me.role.name)}.</h1><p class="sub">${ESC(me.unit)} · ${ESC(t.name)}. ${taken?'Scores on checked skills come from your latest readiness check.':'Take the 5-question readiness check to replace estimates with your own results.'}</p>
+  <div class="kpis"><div class="kpi hero"><b>${me.ready}%</b><span>Of your required skills at target</span></div><div class="kpi"><b>${Object.values(me.scores).filter(v=>v.q==='mis').length}</b><span>Misinformed areas</span></div><div class="kpi"><b>${taken}/5</b><span>Questions answered in your check</span></div></div>
+  <div class="card"><div class="row-form" style="justify-content:space-between;margin-bottom:8px"><h2>My readiness profile</h2><a class="btn pri" href="#measure">Take the readiness check</a></div><div class="scroll"><table class="stack"><thead><tr><th>Skill</th><th class="num">Knowledge</th><th class="num">Confidence</th><th class="num">Proficiency / target</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+function drawQuad(D){
+  const s=document.getElementById('quadFig');if(!s)return;
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;const m={l:38,r:12,t:12,b:34};const iw=W-m.l-m.r,ih=H-m.t-m.b;
+    const x=v=>m.l+v/100*iw,y=v=>m.t+ih-v/100*ih;
+    const pts=D.pairs.map((v,i)=>{const jx=(hash(i+'x')%7)-3,jy=(hash(i+'y')%7)-3;return `<circle cx="${(x(v.k)+jx).toFixed(1)}" cy="${(y(v.c)+jy).toFixed(1)}" r="3.4" fill="${QC[v.q]}" fill-opacity=".7"/>`}).join('');
+    const qc={mastery:0,doubt:0,mis:0,un:0};D.pairs.forEach(v=>qc[v.q]++);
+    const lab=(t,n,X,Y,a,col)=>`<text x="${X}" y="${Y}" text-anchor="${a}" font-size="13" font-weight="800" fill="${col}">${t} · ${n}</text>`;
+    s.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><rect x="${x(60)}" y="${m.t}" width="${x(100)-x(60)}" height="${y(60)-m.t}" fill="var(--tealbg)" opacity=".55"/><rect x="${m.l}" y="${m.t}" width="${x(60)-m.l}" height="${y(60)-m.t}" fill="var(--redbg)" opacity=".55"/>
+    <line x1="${x(60)}" x2="${x(60)}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--line)" stroke-width="1.5"/><line x1="${m.l}" x2="${m.l+iw}" y1="${y(60)}" y2="${y(60)}" stroke="var(--line)" stroke-width="1.5"/>
+    <line x1="${m.l}" x2="${m.l+iw}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="var(--slate)"/><line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--slate)"/>
+    ${pts}
+    ${lab('Misinformed',qc.mis,m.l+6,m.t+16,'start','var(--red)')}${lab('Mastery',qc.mastery,m.l+iw-6,m.t+16,'end','var(--teal)')}${lab('Uninformed',qc.un,m.l+6,m.t+ih-8,'start','var(--slate)')}${lab('Doubt',qc.doubt,m.l+iw-6,m.t+ih-8,'end','var(--blue)')}
+    <text x="${m.l+iw/2}" y="${H-8}" text-anchor="middle" font-size="13" fill="var(--slate)">Knowledge →</text><text transform="translate(14 ${m.t+ih/2}) rotate(-90)" text-anchor="middle" font-size="13" fill="var(--slate)">Confidence →</text></svg>`};
+  const ro=new ResizeObserver(draw);ro.observe(s);
+}
+
+function pDefine(D){
+  const t=D.t;
+  const roleCards=t.roles.map(r=>{
+    const req=Object.entries(r.req);
+    const rows=req.map(([sid,l])=>{const s=t.skills.find(x=>x.id===sid);if(!s)return'';return `<tr><td data-l="Skill">${ESC(s.name)} <span class="hint" style="margin:0">· ${ESC(s.dom)}</span></td><td data-l="Target level"><span class="lvl">${[1,2,3,4,5].map(n=>`<button type="button" class="${n===l?'on':''}" data-act="lvl" data-r="${r.id}" data-s="${sid}" data-l="${n}" title="${LVL_NAME[n]} (proficiency ${TARGET[n]})">${n}</button>`).join('')}</span></td><td class="num" data-l="Target">${TARGET[l]}</td><td data-l=""><button class="btn sm" data-act="unreq" data-r="${r.id}" data-s="${sid}" type="button" aria-label="Remove ${ESC(s.name)}">Remove</button></td></tr>`}).join('');
+    const avail=t.skills.filter(s=>!r.req[s.id]);
+    return `<div class="card"><div class="row-form" style="justify-content:space-between"><h2>${ESC(r.name)}</h2><span class="hint" style="margin:0">${req.length} required skills</span></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Skill</th><th>Target level (1–5)</th><th class="num">Proficiency</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${avail.length?`<div class="row-form" style="margin-top:10px"><select id="add-${r.id}" aria-label="Skill to add to ${ESC(r.name)}">${avail.map(s=>`<option value="${s.id}">${ESC(s.name)}</option>`).join('')}</select><button class="btn sm" data-act="req" data-r="${r.id}" type="button">Add requirement</button></div>`:''}</div>`}).join('');
+  return `<h1>Define what ready means for ${ESC(t.mission.toLowerCase())}.</h1><p class="sub">Map the mission to roles, and each role to the skills and proficiency levels it needs. Every score and gap in Muster is measured against this profile.</p>
+  <div class="card"><h2>Skill library</h2><p class="hint">${t.skills.length} skills. Add one and attach it to any role below.</p>
+  <div class="chips" style="margin-bottom:12px">${t.skills.map(s=>`<span class="chip">${ESC(s.name)} <button type="button" data-act="delskill" data-s="${s.id}" aria-label="Delete ${ESC(s.name)}">×</button></span>`).join('')}</div>
+  <form class="row-form" id="skillForm"><input type="text" id="newSkill" placeholder="New skill, e.g. Night operations" required style="flex:1 1 220px"><input type="text" id="newDom" placeholder="Domain" style="flex:0 1 140px"><button class="btn pri" type="submit">Add skill</button></form></div>
+  ${roleCards}<p class="note">Levels: ${[1,2,3,4,5].map(n=>`${n} ${LVL_NAME[n]} (${TARGET[n]})`).join(' · ')}.</p>`;
+}
+
+function pMeasure(D){
+  const quiz=quizHTML(D);
+  if(S.role==='learner')return `<h1>Readiness check</h1><p class="sub">Five questions from your role. For each one, pick an answer and then say how sure you are. Confidence matters: being sure and wrong is the gap leaders most need to see.</p>${quiz}`;
+  const units=D.t.units;const u=S.unit==='all'?units[0]:S.unit;
+  const ps=D.people.filter(p=>p.unit===u);
+  const rows=ps.map(p=>{const v=Object.entries(p.scores);const qc={mastery:0,doubt:0,mis:0,un:0};v.forEach(([,x])=>qc[x.q]++);
+    return `<tr><td data-l="Name"><b>${ESC(p.name)}</b></td><td data-l="Role">${ESC(p.role.name)}</td><td class="num" data-l="Ready"><b style="color:${toneCol(p.ready)}">${p.ready}%</b></td><td data-l="Skills"><div class="dots">${v.map(([sid,x])=>`<span class="dot" style="background:${QC[x.q]}" title="${ESC(D.t.skills.find(s=>s.id===sid).name)}: ${QN[x.q]}, proficiency ${x.p}/${x.target}"></span>`).join('')}</div></td><td data-l="Profile">${['mis','un','doubt'].filter(q=>qc[q]).map(q=>`<span class="pill ${QCLS[q]}">${qc[q]} ${QN[q]}</span>`).join(' ')||'<span class="pill q-mastery">All mastery</span>'}</td></tr>`}).join('');
+  return `<h1>Measure: ${ESC(u)} is ${D.unitScore(u)}% ready.</h1><p class="sub">Real-time view of knowledge, confidence and proficiency for every person, scored against their role’s profile.</p>
+  <div class="card"><div class="row-form" style="justify-content:space-between;margin-bottom:6px"><h2>Team roster</h2><label class="ctl" for="unitSel">Unit <select id="unitSel">${units.map(x=>`<option ${x===u?'selected':''}>${ESC(x)}</option>`).join('')}</select></label></div>
+  <div class="legend" style="margin:0 0 8px">${Object.keys(QN).map(q=>`<span><i style="background:${QC[q]}"></i>${QN[q]}</span>`).join('')}</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th class="num">Ready</th><th>Each required skill</th><th>Gaps</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="card"><h2>Readiness check</h2><p class="hint">The learner experience: answer, then rate confidence. Results update “You” in ${ESC(units[0])}.</p>${quiz}</div>`;
+}
+
+function quizHTML(D){
+  const Q=D.t.quiz;
+  if(!quizRun){
+    const res=quizRes();const done=Object.keys(res).length;
+    const summary=done?`<div class="scroll" style="margin-bottom:12px"><table class="stack"><thead><tr><th>Question</th><th>Your answer</th><th>Result</th></tr></thead><tbody>${Q.map(q=>{const r=res[q[0]];if(!r)return'';return `<tr><td data-l="Question">${ESC(q[1])}</td><td data-l="Answer">${ESC(q[2][r.ans])}${r.ans===q[3]?'':`<br><span class="hint">Correct: ${ESC(q[2][q[3]])}</span>`}</td><td data-l="Result"><span class="pill ${QCLS[quad(r.k,r.c)]}">${QN[quad(r.k,r.c)]}</span></td></tr>`}).join('')}</tbody></table></div>`:'';
+    return `<div class="quiz">${summary}<button class="btn pri" data-act="qstart" type="button">${done?'Retake the check':'Start the 5-question check'}</button></div>`;
+  }
+  const i=quizRun.i;const q=Q[i];
+  const order=[0,1,2,3].sort((a,b)=>hash(q[1]+a)-hash(q[1]+b));
+  return `<div class="quiz"><div class="progress"><div style="width:${i/Q.length*100}%"></div></div><div class="hint">Question ${i+1} of ${Q.length} · ${ESC(D.t.skills.find(s=>s.id===q[0])?.name||'')}</div>
+  <div class="qtext">${ESC(q[1])}</div>${order.map(o=>`<button type="button" class="opt ${quizRun.sel===o?'sel':''}" data-act="qopt" data-o="${o}">${ESC(q[2][o])}</button>`).join('')}
+  ${quizRun.sel!==null?`<div class="hint" style="margin-top:12px">How sure are you?</div><div class="conf">${[['sure','I’m sure'],['think','I think so'],['guess','Just guessing']].map(([k,l])=>`<button type="button" class="btn" data-act="qconf" data-c="${k}">${l}</button>`).join('')}</div>`:''}
+  <div style="margin-top:14px"><button class="btn sm" data-act="qcancel" type="button">Cancel</button></div></div>`;
+}
+
+function pIntervene(D){
+  const ivs=ivList();
+  const gapRows=D.gaps.slice(0,12).map((g,ix)=>{const f=FIX[g.why];const has=ivs.some(i=>i.unit===g.unit&&i.skill===g.skill.id&&i.status!=='done');
+    return `<tr><td data-l="Unit"><b>${ESC(g.unit)}</b></td><td data-l="Skill">${ESC(g.skill.name)}</td><td class="num" data-l="At target"><b style="color:${toneCol(g.pct)}">${g.pct}%</b> <span class="hint">${g.people-g.miss}/${g.people}</span></td><td data-l="Why"><span class="pill ${QCLS[g.why]}">${QN[g.why]}</span><div class="hint" style="margin:3px 0 0;max-width:34ch">${f.why}</div></td><td data-l="Recommended">${f.label}</td><td data-l="">${has?'<span class="hint">Planned</span>':`<button class="btn sm pri" type="button" data-act="assign" data-ix="${ix}">Assign</button>`}</td></tr>`}).join('');
+  const col=(st,title)=>{const list=ivs.filter(i=>i.status===st);return `<div class="col"><h3><span>${title}</span><span>${list.length}</span></h3>${list.map(iv=>{const s=D.t.skills.find(x=>x.id===iv.skill);return `<div class="iv"><b>${ESC(TYPE_NAME[iv.type])}: ${ESC(s?s.name:iv.skill)}</b><div class="meta">${ESC(iv.unit)} · Owner ${ESC(iv.owner)} · Due ${ESC(iv.due)}${iv.gain!=null?` · <span class="gain">+${iv.gain} pts at target</span>`:''}</div>${st==='planned'?`<button class="btn sm" data-act="ivgo" data-id="${iv.id}" type="button">Start</button> <button class="btn sm" data-act="ivdel" data-id="${iv.id}" type="button">Remove</button>`:st==='active'?`<button class="btn sm pri" data-act="ivdone" data-id="${iv.id}" type="button">Mark complete</button>`:''}</div>`}).join('')||'<div class="empty">None</div>'}</div>`};
+  return `<h1>Intervene: ${D.gaps.length} gaps, ${D.gaps.filter(g=>g.why==='mis').length} driven by misinformation.</h1><p class="sub">Muster finds where each gap is and why it exists, then recommends the fix that matches the cause. Completing an intervention re-measures the unit.</p>
+  <div class="card"><h2>Gaps ranked by risk</h2><p class="hint">Misinformed gaps are weighted higher: confident errors cause operational failures.</p>${D.gaps.length?`<div class="scroll"><table class="stack"><thead><tr><th>Unit</th><th>Skill</th><th class="num">At target</th><th>Root cause</th><th>Recommended</th><th></th></tr></thead><tbody>${gapRows}</tbody></table></div>`:'<div class="empty">No gaps under 80%. Raise targets in Define to stretch the force.</div>'}</div>
+  <div class="card"><h2>Intervention plan</h2><div class="board">${col('planned','Planned')}${col('active','In progress')}${col('done','Complete')}</div></div>`;
+}
+
+function pMap(D){
+  return `<h1>Capability map</h1><p class="sub">A living map of workforce capability: roles on the inner ring, the skills they depend on outside, each skill coloured by how much of the force meets target.</p>
+  <div class="card"><div class="fig" id="mapFig" style="min-height:520px"></div><div class="legend"><span><i style="background:var(--teal)"></i>80%+ ready</span><span><i style="background:var(--amb)"></i>55–79%</span><span><i style="background:var(--red)"></i>Below 55%</span><span>Node size = people who need the skill</span></div></div>`;
+}
+function drawMap(D){
+  const s=document.getElementById('mapFig');if(!s)return;
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight,cx=W/2,cy=H/2,R=Math.min(W,H)/2;
+    const r1=R*.34,r2=R*.74;const roles=D.t.roles,sk=D.used;
+    const rp=roles.map((r,i)=>{const a=-Math.PI/2+i/roles.length*2*Math.PI+.4;return {r,x:cx+r1*Math.cos(a),y:cy+r1*Math.sin(a)}});
+    const sp=sk.map((k,i)=>{const a=-Math.PI/2+i/sk.length*2*Math.PI;const need=D.people.filter(p=>p.scores[k.id]).length;return {k,a,need,v:D.cell('all',k.id),x:cx+r2*Math.cos(a),y:cy+r2*Math.sin(a)}});
+    const maxN=Math.max(...sp.map(p=>p.need),1);
+    let e='';rp.forEach(a=>sp.forEach(b=>{if(a.r.req[b.k.id])e+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${toneCol(b.v)}" stroke-opacity=".35" stroke-width="${1+a.r.req[b.k.id]*.6}"/>`}));
+    const small=W<520;
+    const skN=sp.map(p=>{const rad=8+14*p.need/maxN;const right=Math.cos(p.a)>.15,left=Math.cos(p.a)<-.15;const lx=p.x+(right?rad+6:left?-rad-6:0),ly=p.y+(right||left?4:(Math.sin(p.a)<0?-rad-6:rad+15));
+      const nm=small&&p.k.name.length>14?p.k.name.slice(0,13)+'…':p.k.name;
+      return `<circle cx="${p.x}" cy="${p.y}" r="${rad}" fill="${toneCol(p.v)}"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" stroke="none">${p.v}</text><text x="${lx}" y="${ly}" text-anchor="${right?'start':left?'end':'middle'}" font-size="${small?11:13}" font-weight="700" fill="var(--ink)">${ESC(nm)}</text>`}).join('');
+    const rN=rp.map(p=>`<rect x="${p.x-46}" y="${p.y-14}" width="92" height="28" rx="14" fill="var(--ink)"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--bg)" stroke="none">${ESC(p.r.name.length>14?p.r.name.slice(0,13)+'…':p.r.name)}</text>`).join('');
+    s.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${e}<circle cx="${cx}" cy="${cy}" r="34" fill="var(--yel)"/><text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="16" font-weight="800" fill="#101418" stroke="none">${D.overall}%</text><text x="${cx}" y="${cy+13}" text-anchor="middle" font-size="10" font-weight="700" fill="#101418" stroke="none">ready</text>${rN}${skN}</svg>`};
+  const ro2=new ResizeObserver(draw);ro2.observe(s);
+}
+
+function pSecurity(){
+  const perms=[['View own readiness',1,1,1],['Take readiness checks',1,1,1],['View unit rosters',1,1,0],['Assign interventions',1,1,0],['Edit readiness profiles',1,1,0],['Manage users & SSO',1,0,0],['Export data',1,0,0]];
+  return `<h1>Security & access</h1><p class="sub">Enterprise sign-on, role-based access and deployment settings for regulated environments.</p>
+  <div class="grid2"><div class="card"><h2>Single sign-on</h2><p class="hint">Users sign in through your identity provider.</p>
+  <div class="row-form"><label class="ctl" for="ssoSel">Identity provider <select id="ssoSel">${['Okta','Microsoft Entra ID','Ping Identity','CAC / PIV smart card','Google Workspace'].map(o=>`<option ${S.sso===o?'selected':''}>${o}</option>`).join('')}</select></label></div>
+  <p style="margin:14px 0 6px"><label><input type="checkbox" id="mfaChk" ${S.mfa?'checked':''}> Require multi-factor authentication</label></p>
+  <p style="margin:0"><label><input type="checkbox" id="mobChk" ${S.mobile?'checked':''}> Allow iOS and Android app access</label></p></div>
+  <div class="card"><h2>Deployment impact level</h2><p class="hint">Choose the hosting environment that matches your data classification.</p><div class="badges">${['IL2','IL4','IL5','IL6'].map(l=>`<button type="button" class="badge ${S.il===l?'on':''}" data-act="il" data-l="${l}">${l}</button>`).join('')}</div>
+  <p class="note">${{IL2:'Public and non-critical mission information.',IL4:'Controlled Unclassified Information (CUI).',IL5:'Higher-sensitivity CUI and National Security Systems.',IL6:'Classified information up to SECRET.'}[S.il]}</p></div></div>
+  <div class="card" style="margin-top:16px"><h2>Role-based access</h2><div class="scroll"><table class="matrix"><thead><tr><th>Permission</th><th>Admin</th><th>Unit leader</th><th>Learner</th></tr></thead><tbody>${perms.map(p=>`<tr><td>${p[0]}</td>${p.slice(1).map(v=>`<td>${v?'<span class="ok">✓</span>':'<span class="no">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="note">Settings here are a demonstration and do not configure a real identity provider.</p></div>`;
+}
+
+/* ---------- render & events ---------- */
+const main=document.getElementById('main'),nav=document.getElementById('nav');
+document.getElementById('tplSel').innerHTML=Object.entries(TEMPLATES).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join('');
+function render(){
+  if(!ALLOW[S.role].includes(page))page='dashboard';
+  document.getElementById('tplSel').value=S.tpl;document.getElementById('roleSel').value=S.role;
+  const D=compute();nav.innerHTML=navHTML();
+  const fn={dashboard:pDashboard,define:pDefine,measure:pMeasure,intervene:pIntervene,map:pMap,security:pSecurity}[page];
+  main.innerHTML=fn(D);
+  if(page==='dashboard'&&S.role!=='learner')drawQuad(D);
+  if(page==='map')drawMap(D);
+}
+function route(){const h=location.hash.slice(1);if(PAGES.some(p=>p[0]===h))page=h;quizRun=quizRun&&page==='measure'?quizRun:null;render();main.scrollTop=0}
+window.addEventListener('hashchange',route);
+document.getElementById('tplSel').addEventListener('change',e=>{S.tpl=e.target.value;S.unit='all';quizRun=null;save();render()});
+document.getElementById('roleSel').addEventListener('change',e=>{S.role=e.target.value;save();render()});
+let resetArm=false;
+document.getElementById('resetBtn').addEventListener('click',e=>{if(!resetArm){resetArm=true;e.target.textContent='Click again to reset';setTimeout(()=>{resetArm=false;e.target.textContent='Reset demo'},3000);return}
+  resetArm=false;e.target.textContent='Reset demo';const r=S.role,t=S.tpl;S=fresh();S.role=r;S.tpl=t;quizRun=null;save();render()});
+
+main.addEventListener('change',e=>{const id=e.target.id;
+  if(id==='unitSel'){S.unit=e.target.value;save();render()}
+  if(id==='ssoSel'){S.sso=e.target.value;save()}
+  if(id==='mfaChk'){S.mfa=e.target.checked;save()}
+  if(id==='mobChk'){S.mobile=e.target.checked;save()}});
+main.addEventListener('submit',e=>{if(e.target.id!=='skillForm')return;e.preventDefault();
+  const name=document.getElementById('newSkill').value.trim();const dom=document.getElementById('newDom').value.trim()||'General';if(!name)return;
+  editTpl(c=>{c.skills.push({id:'x'+Date.now().toString(36),name,dom})})});
+main.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;const D=compute();
+  if(a==='lvl')editTpl(c=>{c.roles.find(r=>r.id===b.dataset.r).req[b.dataset.s]=+b.dataset.l});
+  if(a==='unreq')editTpl(c=>{delete c.roles.find(r=>r.id===b.dataset.r).req[b.dataset.s]});
+  if(a==='req'){const v=document.getElementById('add-'+b.dataset.r).value;editTpl(c=>{c.roles.find(r=>r.id===b.dataset.r).req[v]=3})}
+  if(a==='delskill')editTpl(c=>{c.skills=c.skills.filter(s=>s.id!==b.dataset.s);c.roles.forEach(r=>delete r.req[b.dataset.s])});
+  if(a==='gap'){if(S.role==='learner')return;location.hash='intervene'}
+  if(a==='assign'){const g=D.gaps[+b.dataset.ix];const d=new Date();d.setDate(d.getDate()+14);
+    const owners={defense:'SFC Training NCO',life:'Regional training lead',util:'Safety coordinator',freight:'Ops training lead'};
+    ivList().push({id:Date.now().toString(36),unit:g.unit,skill:g.skill.id,type:FIX[g.why].type,owner:owners[S.tpl],due:d.toLocaleDateString(undefined,{month:'short',day:'numeric'}),status:'planned',gain:null});save();render()}
+  if(a==='ivgo'){ivList().find(i=>i.id===b.dataset.id).status='active';save();render()}
+  if(a==='ivdel'){S.ivs[S.tpl]=ivList().filter(i=>i.id!==b.dataset.id);save();render()}
+  if(a==='ivdone'){const iv=ivList().find(i=>i.id===b.dataset.id);const before=D.cell(iv.unit,iv.skill)||0;iv.status='done';iv.gain=Math.max(0,(compute().cell(iv.unit,iv.skill)||0)-before);save();render()}
+  if(a==='il'){S.il=b.dataset.l;save();render()}
+  if(a==='qstart'){quizRun={i:0,sel:null,ans:{}};render()}
+  if(a==='qcancel'){quizRun=null;render()}
+  if(a==='qopt'){quizRun.sel=+b.dataset.o;render()}
+  if(a==='qconf'){const q=D.t.quiz[quizRun.i];const right=quizRun.sel===q[3];const c=b.dataset.c;
+    const M={sure:right?[92,90]:[25,85],think:right?[80,64]:[32,62],guess:right?[66,32]:[20,20]}[c];
+    quizRun.ans[q[0]]={ans:quizRun.sel,k:M[0],c:M[1]};quizRun.i++;quizRun.sel=null;
+    if(quizRun.i>=D.t.quiz.length){S.quiz[S.tpl]=quizRun.ans;quizRun=null;save()}
+    render()}
+});
+route();
+}
+</script>
