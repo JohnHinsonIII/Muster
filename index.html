@@ -1,5 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Muster: a multi-client human readiness platform demo.">
 <title>Muster Readiness Platform</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -133,11 +138,45 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .lessonbody{white-space:pre-wrap;font-size:16px;line-height:1.6;max-width:68ch;margin:6px 0 16px}
 .tlist td:not(:first-child):not(:nth-child(2)){text-align:center}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink);vertical-align:-3px}
+/* help & tour */
+.help-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:stretch;margin-bottom:16px}
+.tourcard{background:var(--yel);color:#101418;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.tourcard h2{font-size:22px}
+.tourcard p{margin:0;color:#3d3a2a}
+.tourcard .btn.pri{background:#101418;color:#fff;border-color:#101418;align-self:flex-start;font-size:15px;padding:10px 18px}
+.gs{counter-reset:gs;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.gs li{counter-increment:gs;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.gs li::before{content:counter(gs);width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:13px}
+.gs b{display:block}.gs span{font-size:13px;color:var(--slate)}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.gloss div{border:1px solid var(--line);border-radius:10px;padding:12px}
+.gloss b{display:block;margin-bottom:2px}
+.gloss p{margin:0;font-size:13.5px;color:var(--slate)}
+details.faq{border-top:1px solid var(--line);padding:10px 0}
+details.faq summary{font-weight:700;cursor:pointer}
+details.faq p{margin:6px 0 0;color:var(--slate);font-size:14px;max-width:72ch}
+.welcome{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border:1.5px solid var(--yel);background:color-mix(in srgb,var(--yel) 14%,var(--bg));border-radius:12px;padding:12px 16px;margin-bottom:16px}
+.welcome b{font-size:15px}
+#tour{position:fixed;inset:0;z-index:200;pointer-events:none}
+#tour .spot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(10,14,20,.62);transition:all .25s ease;pointer-events:none;outline:3px solid var(--yel)}
+#tour .spot.none{width:0;height:0;left:50%;top:40%;outline:0}
+#tour .tcard{position:fixed;width:min(380px,calc(100vw - 32px));background:var(--bg);color:var(--ink);border-radius:14px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.35);pointer-events:auto;transition:top .25s ease,left .25s ease}
+#tour .tcard h3{font-size:18px;margin:2px 0 6px;letter-spacing:-.01em}
+#tour .tcard p{margin:0 0 14px;font-size:14.5px;color:var(--slate);line-height:1.5}
+#tour .tstep{font-size:12.5px;font-weight:700;color:var(--slate)}
+#tour .tbar{height:4px;background:var(--panel);border-radius:2px;overflow:hidden;margin:8px 0 10px}
+#tour .tbar div{height:100%;background:var(--ink)}
+#tour .tbtns{display:flex;gap:8px;align-items:center}
+#tour .tbtns .sp{margin-right:auto}
+@media (prefers-reduced-motion:reduce){#tour .spot,#tour .tcard{transition:none}}
+@media(max-width:760px){#tour .tcard{left:16px!important;right:16px;width:auto;top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom,0px))}.help-hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1180px){.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:980px){.grid2,.grid2e{grid-template-columns:minmax(0,1fr)}.grid2>.card+.card,.grid2e>.card+.card{margin-top:0}}
-@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}nav{flex-direction:row;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px;overflow-x:auto}nav a{white-space:nowrap;padding:8px 10px}nav .foot,nav .sec{display:none}.board{grid-template-columns:minmax(0,1fr)}.brand small{display:none}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}nav{flex-direction:row;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px;overflow-x:auto}nav a{white-space:nowrap;padding:8px 10px;flex:none}nav .foot,nav .sec{display:none}.board{grid-template-columns:minmax(0,1fr)}.brand small{display:none}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--slate);font-size:12.5px}}
 </style>
+</head>
+<body>
 
 <div class="app">
 <header>
@@ -145,11 +184,13 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink);vertical-ali
   <label class="ctl" for="cliSel">Client <select id="cliSel"></select></label>
   <label class="ctl" for="prjSel">Project <select id="prjSel"></select></label>
   <label class="ctl" for="roleSel">View as <select id="roleSel"><option value="admin">Admin</option><option value="leader">Unit leader</option><option value="learner">Learner</option></select></label>
+  <button class="btn sm" id="helpBtn" type="button" aria-label="Help and tour">? Help</button>
   <button class="btn sm" id="resetBtn" type="button">Reset demo</button>
 </header>
 <nav id="nav"></nav>
 <main id="main"></main>
 </div>
+<div id="tour" hidden><div class="spot"></div><div class="tcard" role="dialog" aria-modal="true" aria-labelledby="tourTitle"><div class="tstep" id="tourStep"></div><div class="tbar"><div id="tourBar"></div></div><h3 id="tourTitle"></h3><p id="tourText"></p><div class="tbtns"><button class="btn sm sp" type="button" id="tourSkip">Skip tour</button><button class="btn sm" type="button" id="tourBack">Back</button><button class="btn sm pri" type="button" id="tourNext">Next</button></div></div></div>
 
 <script>
 {
@@ -167,21 +208,21 @@ const TEMPLATES={
  defense:{label:'Defense',mission:'Combined-arms live-fire certification',units:['Alpha Co','Bravo Co','Charlie Co','HHC'],instructors:['SSG D. Morales','SFC K. Grant','SSG L. Whitfield','MSG R. Chen'],owner:'Training NCO',
   skills:[['tccc','Combat casualty care','Medical'],['medevac','9-line MEDEVAC','Medical'],['landnav','Land navigation','Movement'],['comms','Radio procedures','Comms'],['pmcs','Vehicle PMCS','Maintenance'],['weapons','Weapons qualification','Lethality'],['salute','SALUTE spot reports','Comms'],['cbrn','CBRN defense','Survivability']],
   roles:[['sl','Squad leader',{landnav:4,comms:4,salute:4,medevac:4,tccc:3,weapons:4}],['rif','Rifleman',{weapons:4,tccc:3,salute:3,landnav:3,cbrn:3}],['med','Combat medic',{tccc:5,medevac:5,comms:3,cbrn:3}],['crew','Vehicle crewman',{pmcs:4,comms:3,weapons:3,cbrn:3}]],
-  outcomes:[['Pass live-fire certification with zero safety violations','Certification pass rate ≥ 95%',['weapons','tccc','comms']],['Evacuate casualties within the golden hour','9-line sent in under 5 minutes',['medevac','tccc','landnav']],['Keep 90% of vehicles mission capable','Operational readiness rate ≥ 90%',['pmcs']]],
+  outcomes:[['Pass live-fire certification with zero safety violations','Certification pass rate \u2265 95%',['weapons','tccc','comms']],['Evacuate casualties within the golden hour','9-line sent in under 5 minutes',['medevac','tccc','landnav']],['Keep 90% of vehicles mission capable','Operational readiness rate \u2265 90%',['pmcs']]],
   assets:[['First aid & TCCC handbook excerpt.pdf','PDF',2.4,['tccc','medevac']],['Land navigation refresher.pptx','PPT',8.1,['landnav']],['Radio operations walkthrough.mp4','Video',142,['comms']],['Crew PMCS checklist.pdf','PDF',0.6,['pmcs']]],
   lesson:{title:'Radio prowords that save time',skill:'comms',body:'Prowords are short standard words that replace whole sentences on the radio. Using the right one keeps the net clear and avoids confusion when transmissions are broken or rushed.\n\nLearn each proword and what it tells the other station. Practise them until they come out without thinking.',facts:[['Ends a transmission and expects a reply','Over'],['Ends a transmission; no reply expected','Out'],['Asks the station to repeat','Say again'],['Message received','Roger'],['Will comply with the instruction','Wilco']]},
   quiz:[['medevac','On a 9-line MEDEVAC request, what goes on Line 1?',['Location of the pickup site','Number of patients by precedence','Special equipment required','Method of marking the pickup site'],0],
-   ['tccc','During Tactical Field Care, where should a limb tourniquet go?',['Directly over the nearest joint','2–3 inches above the wound, not over a joint','Below the wound, toward the hand or foot','Wherever the bleeding is easiest to reach'],1],
+   ['tccc','During Tactical Field Care, where should a limb tourniquet go?',['Directly over the nearest joint','2\u20133 inches above the wound, not over a joint','Below the wound, toward the hand or foot','Wherever the bleeding is easiest to reach'],1],
    ['salute','In a SALUTE spot report, the first S stands for:',['Situation','Size','Sector','Signal'],1],
    ['landnav','When reading a military grid coordinate, you read:',['Up, then right','Right, then up','Left, then down','The northing first'],1],
-   ['comms','In radio procedure, “Over” means:',['My transmission is ended; no answer expected','My transmission is ended; I expect a response','Repeat your last transmission','Wait for further traffic'],1]]},
+   ['comms','In radio procedure, \u201cOver\u201d means:',['My transmission is ended; no answer expected','My transmission is ended; I expect a response','Repeat your last transmission','Wait for further traffic'],1]]},
  life:{label:'Life sciences',mission:'Immunology launch field readiness',units:['Northeast','Southeast','Central','West'],instructors:['Dana Whitlock','Raj Mehta','Carla Jimenez','Owen Park'],owner:'Regional training lead',
   skills:[['clin','Clinical data fluency','Product'],['ae','Adverse event reporting','Compliance'],['label','On-label messaging','Compliance'],['call','HCP call planning','Selling'],['hipaa','Privacy & HIPAA','Compliance'],['sunshine','Transparency reporting','Compliance'],['objection','Objection handling','Selling'],['trials','Trial design literacy','Product']],
   roles:[['rep','Sales rep',{clin:3,ae:4,label:5,call:4,objection:4,hipaa:3}],['kam','Key account manager',{clin:4,label:5,call:4,objection:4,sunshine:4}],['msl','Medical science liaison',{clin:5,trials:5,ae:4,hipaa:4}],['ft','Field trainer',{clin:4,ae:5,label:5,objection:5,sunshine:3}]],
-  outcomes:[['Compliant launch with zero promotional violations','0 off-label findings in audit',['label','ae','sunshine','hipaa']],['Credible clinical conversations with top-decile HCPs','Call quality score ≥ 4 of 5',['clin','trials','objection','call']]],
+  outcomes:[['Compliant launch with zero promotional violations','0 off-label findings in audit',['label','ae','sunshine','hipaa']],['Credible clinical conversations with top-decile HCPs','Call quality score \u2265 4 of 5',['clin','trials','objection','call']]],
   assets:[['Phase III pivotal data deck.pptx','PPT',12.3,['clin','trials']],['Adverse event reporting SOP.pdf','PDF',1.1,['ae']],['Approved core visual aid.pdf','PDF',4.8,['label']],['Objection handling role-play.mp4','Video',96,['objection','call']]],
   lesson:{title:'Safety terms every field employee must know',skill:'ae',body:'Anyone who hears about a possible safety issue with our product has a duty to report it, even when they are unsure it is related.\n\nThese terms come up in every pharmacovigilance conversation. Know the difference so you report the right thing to the right team.',facts:[['Adverse event','Any undesirable experience associated with using a medical product'],['Off-label use','Use for an indication, dose or population not in the approved labeling'],['Pharmacovigilance','Monitoring and assessing drug safety after approval'],['Product complaint','A report about quality, packaging or performance of a product']]},
-  quiz:[['ae','A physician mentions a patient had a rash after starting your product. You:',['Do nothing unless the doctor says the drug caused it','Report it to drug safety within the company’s required timeline','Ask the physician to file it with the FDA instead','Note it for your next quarterly review'],1],
+  quiz:[['ae','A physician mentions a patient had a rash after starting your product. You:',['Do nothing unless the doctor says the drug caused it','Report it to drug safety within the company\u2019s required timeline','Ask the physician to file it with the FDA instead','Note it for your next quarterly review'],1],
    ['label','A physician asks about an unapproved use of your product. You should:',['Share the latest off-label data you have','Decline to promote it and offer a Medical Information referral','Explain how other doctors are using it','Leave samples so they can try it'],1],
    ['hipaa','HIPAA primarily protects:',['Marketing materials','Protected health information','Clinical trial designs','Pricing contracts'],1],
    ['sunshine','The Sunshine Act (Open Payments) requires manufacturers to:',['Disclose list prices to patients','Report payments and transfers of value to physicians and teaching hospitals','Register every rep with the FDA','Publish all sales call notes'],1],
@@ -192,7 +233,7 @@ const TEMPLATES={
   outcomes:[['Zero contact injuries during storm season','0 recordable electrical contacts',['mad','ground','arc','loto']],['Restore 90% of outages within 24 hours','Restoration target met',['outage','switching','downed']]],
   assets:[['Minimum approach distance tables.pdf','PDF',0.9,['mad']],['Lockout tagout procedure v7.pdf','PDF',1.4,['loto']],['Pole-top rescue demonstration.mp4','Video',210,['rescue']],['Switching order training.pptx','PPT',6.2,['switching']]],
   lesson:{title:'Lockout / tagout in four terms',skill:'loto',body:'Most energy-isolation injuries happen when a step is skipped or misunderstood. Every crew member should be able to explain each part of the procedure in plain words.\n\nWork through the terms below, then take the quiz.',facts:[['Lockout','Placing a lock on an energy-isolating device'],['Tagout','Placing a warning tag on an energy-isolating device'],['Try / test','Verifying zero energy before work begins'],['Stored energy','Energy that remains after isolation, such as capacitors or springs']]},
-  quiz:[['mad','Without approved insulating equipment, a qualified worker must:',['Stay outside the minimum approach distance for that voltage','Work within arm’s reach if gloves are dry','Keep one foot on the ground at all times','Notify dispatch after contact'],0],
+  quiz:[['mad','Without approved insulating equipment, a qualified worker must:',['Stay outside the minimum approach distance for that voltage','Work within arm\u2019s reach if gloves are dry','Keep one foot on the ground at all times','Notify dispatch after contact'],0],
    ['loto','After applying your lock and tag, the next step is to:',['Begin work immediately','Verify zero energy by trying or testing','Remove the tag to keep it clean','Restore power briefly to confirm'],1],
    ['ground','Until tested and grounded, a de-energized line should be treated as:',['Safe if the breaker is open','Energized','Safe for apprentices only','Safe after 10 minutes'],1],
    ['downed','To move away from a downed line on energized ground, you should:',['Run with long strides','Shuffle with feet together, never lifting them apart','Crawl on hands and knees','Jump with both feet'],1],
@@ -219,7 +260,7 @@ function genQuiz(facts,seed){
   return f.map((x,i)=>{
     const others=f.filter((_,j)=>j!==i).map(y=>y[1]).sort((a,b)=>hash(seed+i+a)-hash(seed+i+b)).slice(0,3);
     const opts=[x[1],...others].sort((a,b)=>hash(seed+x[0]+a)-hash(seed+x[0]+b));
-    return {q:`Which best matches “${x[0]}”?`,opts,a:opts.indexOf(x[1])};
+    return {q:`Which best matches \u201c${x[0]}\u201d?`,opts,a:opts.indexOf(x[1])};
   });
 }
 function seedProject(id,clientId,name,tk){
@@ -234,7 +275,7 @@ const KEY='muster.v2';
 function fresh(){
   return {clients:[{id:'c1',name:'Ironside Defense Group'},{id:'c2',name:'Northfield Therapeutics'},{id:'c3',name:'Ridgeline Power Co-op'},{id:'c4',name:'Crossway Freight'}],
     projects:[seedProject('p1','c1','Live-fire certification','defense'),seedProject('p2','c1','Medic recertification','defense'),seedProject('p3','c2','Immunology launch','life'),seedProject('p4','c3','Storm season 2027','util'),seedProject('p5','c4','Peak season','freight')],
-    cur:'p1',role:'admin',unit:null,sso:'Okta',il:'IL4',mfa:true,mobile:true};
+    cur:'p1',role:'admin',unit:null,toured:false,sso:'Okta',il:'IL4',mfa:true,mobile:true};
 }
 let S=fresh();
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.projects&&j.projects.length)S=Object.assign(fresh(),j)}catch(e){}
@@ -313,7 +354,7 @@ function compute(pr=P()){
   return {t,pr,people,used,cell,overall,unitScore,gaps,pairs,Q,resp};
 }
 
-const FIX={mis:{type:'correct',label:'Corrective micro-lesson + re-check',why:'Confident but wrong — the riskiest gap. Correct the misconception first.'},
+const FIX={mis:{type:'correct',label:'Corrective micro-lesson + re-check',why:'Confident but wrong \u2014 the riskiest gap. Correct the misconception first.'},
   un:{type:'train',label:'Targeted training module',why:'Low knowledge and they know it. Teach the material.'},
   doubt:{type:'coach',label:'Practice reps & coaching',why:'They know it but hesitate. Build confidence with reps.'}};
 const TYPE_NAME={correct:'Corrective lesson',train:'Training module',coach:'Coaching reps'};
@@ -324,26 +365,26 @@ function assignIv(unit,sid,why){
 }
 
 /* ---------- navigation ---------- */
-const PAGES={dashboard:['Readiness','◎'],engine:['Readiness Engine','⟳'],define:['Outcomes & roles','1'],knowledge:['Capture knowledge','2'],graph:['Knowledge graph','3'],content:['Create content','4'],measure:['Assess','5'],intervene:['Remediate','6'],analytics:['Analytics','▤'],tasks:['Tasklists','☑'],courses:['My courses','▶'],workspace:['Clients & projects','▦'],security:['Security & access','⚿']};
+const PAGES={dashboard:['Readiness','\u25ce'],engine:['Readiness Engine','\u27f3'],define:['Outcomes & roles','1'],knowledge:['Capture knowledge','2'],graph:['Knowledge graph','3'],content:['Create content','4'],measure:['Assess','5'],intervene:['Remediate','6'],analytics:['Analytics','\u25a4'],tasks:['Tasklists','\u2611'],courses:['My courses','\u25b6'],workspace:['Clients & projects','\u25a6'],security:['Security & access','\u26bf'],help:['Help & tour','?']};
 const NAV={
- admin:[['Overview',['dashboard','engine']],['Readiness Engine',['define','knowledge','graph','content','measure','intervene']],['Insights',['analytics','tasks']],['Administration',['workspace','security']]],
- leader:[['Overview',['dashboard','engine']],['Readiness Engine',['define','knowledge','graph','content','measure','intervene']],['Insights',['analytics','tasks']]],
- learner:[['My readiness',['dashboard','courses','tasks','measure']]]};
+ admin:[['Overview',['dashboard','engine']],['Readiness Engine',['define','knowledge','graph','content','measure','intervene']],['Insights',['analytics','tasks']],['Administration',['workspace','security']],['Support',['help']]],
+ leader:[['Overview',['dashboard','engine']],['Readiness Engine',['define','knowledge','graph','content','measure','intervene']],['Insights',['analytics','tasks']],['Support',['help']]],
+ learner:[['My readiness',['dashboard','courses','tasks','measure']],['Support',['help']]]};
 const allowed=()=>NAV[S.role].flatMap(x=>x[1]);
 let page='dashboard';
 function navHTML(){
   return NAV[S.role].map(([sec,ids])=>`<div class="sec">${sec}</div>`+ids.map(id=>{const [n,ic]=PAGES[id];const lbl=S.role==='learner'&&id==='tasks'?'My tasklist':S.role==='learner'&&id==='measure'?'Readiness check':n;
     return `<a href="#${id}" class="${page===id?'on':''}"><span class="step ${/\d/.test(ic)?'':'ic'}">${ic}</span>${lbl}</a>`}).join('')).join('')+
-    `<div class="foot">${ESC(clientOf(P()).name)} · ${ESC(P().name)}<br>Sample clients and data for demonstration.</div>`;
+    `<div class="foot">${ESC(clientOf(P()).name)} \u00b7 ${ESC(P().name)}<br>Sample clients and data for demonstration.</div>`;
 }
-const clientOf=pr=>S.clients.find(c=>c.id===pr.clientId)||{name:'—'};
+const clientOf=pr=>S.clients.find(c=>c.id===pr.clientId)||{name:'\u2014'};
 
 function heatHTML(D){
   const cols=D.used.length;
   let h=`<div class="scroll"><div class="heat" style="grid-template-columns:max-content repeat(${cols},minmax(64px,1fr))"><div class="h"></div>`;
   h+=D.used.map(s=>`<div class="h" title="${ESC(s.name)}">${ESC(s.name)}</div>`).join('');
-  D.t.units.forEach(u=>{h+=`<div class="u">${ESC(u)}</div>`+D.used.map(s=>{const v=D.cell(u,s.id);return v===null?`<div class="cell na">—</div>`:`<button class="cell ${tone(v)}" data-act="gap" title="${ESC(u)} · ${ESC(s.name)}: ${v}% at target">${v}%</button>`}).join('')});
-  return h+`</div></div><div class="legend"><span><i style="background:var(--tealbg);outline:1px solid var(--teal)"></i>80%+ at target</span><span><i style="background:var(--ambbg);outline:1px solid var(--amb)"></i>55–79%</span><span><i style="background:var(--redbg);outline:1px solid var(--red)"></i>Below 55%</span><span>Click a cell to plan remediation</span></div>`;
+  D.t.units.forEach(u=>{h+=`<div class="u">${ESC(u)}</div>`+D.used.map(s=>{const v=D.cell(u,s.id);return v===null?`<div class="cell na">\u2014</div>`:`<button class="cell ${tone(v)}" data-act="gap" title="${ESC(u)} \u00b7 ${ESC(s.name)}: ${v}% at target">${v}%</button>`}).join('')});
+  return h+`</div></div><div class="legend"><span><i style="background:var(--tealbg);outline:1px solid var(--teal)"></i>80%+ at target</span><span><i style="background:var(--ambbg);outline:1px solid var(--amb)"></i>55\u201379%</span><span><i style="background:var(--redbg);outline:1px solid var(--red)"></i>Below 55%</span><span>Click a cell to plan remediation</span></div>`;
 }
 
 /* ---------- pages ---------- */
@@ -353,22 +394,22 @@ function pDashboard(D){
   const qc={mastery:0,doubt:0,mis:0,un:0};D.pairs.forEach(v=>qc[v.q]++);
   const open=D.pr.ivs.filter(i=>i.status!=='done').length;
   const title=worst?`${D.overall}% mission ready. ${worst.unit} on ${worst.skill.name} is the biggest gap.`:`${D.overall}% mission ready. No unit is below 80% on any skill.`;
-  return `<h1>${ESC(title)}</h1><p class="sub">${ESC(clientOf(D.pr).name)} · ${ESC(D.pr.name)} · ${ESC(D.t.mission)} · ${D.people.length} people across ${D.t.units.length} units.</p>
+  return `${welcomeBanner()}<h1>${ESC(title)}</h1><p class="sub">${ESC(clientOf(D.pr).name)} \u00b7 ${ESC(D.pr.name)} \u00b7 ${ESC(D.t.mission)} \u00b7 ${D.people.length} people across ${D.t.units.length} units.</p>
   <div class="kpis"><div class="kpi hero"><b>${D.overall}%</b><span>Skills at target proficiency</span></div>
   <div class="kpi"><b>${Math.round(100*qc.mastery/Math.max(1,D.pairs.length))}%</b><span>Mastery: right and sure</span></div>
   <div class="kpi"><b style="color:var(--red)">${qc.mis}</b><span>Misinformed: sure but wrong</span></div>
   <div class="kpi"><b>${D.gaps.length}</b><span>Unit-skill gaps under 80%</span></div>
   <div class="kpi"><b>${open}</b><span>Remediations in flight</span></div></div>
-  <div class="grid2"><div class="card"><h2>Readiness board</h2><p class="hint">Share of people in each unit who meet their role’s target on each skill.</p>${heatHTML(D)}</div>
+  <div class="grid2"><div class="card"><h2>Readiness board</h2><p class="hint">Share of people in each unit who meet their role\u2019s target on each skill.</p>${heatHTML(D)}</div>
   <div class="card"><h2>Where the gaps come from</h2><p class="hint">Every person-skill plotted by knowledge and confidence. Red dots are confidently held misconceptions.</p><div class="fig" id="quadFig"></div></div></div>
   <div class="card mt"><h2>Readiness by unit</h2><div class="bars">${units.map(([u,v])=>`<div class="row"><span>${ESC(u)}</span><div class="track"><div class="fill" style="width:${v}%;background:${toneCol(v)}"></div></div><span class="v">${v}%</span></div>`).join('')}</div></div>`;
 }
 
 function pMine(D){
   const me=D.people.find(p=>p.isYou);const t=D.t;
-  const rows=Object.entries(me.scores).map(([sid,v])=>`<tr><td data-l="Skill"><b>${ESC(skillName(t,sid))}</b></td><td class="num" data-l="Knowledge">${v.k}</td><td class="num" data-l="Confidence">${v.c}</td><td class="num" data-l="Proficiency">${v.p} / ${v.target}</td><td data-l="Status"><span class="pill ${QCLS[v.q]}">${QN[v.q]}</span> ${v.met?'<span class="ok">✓ ready</span>':'<span class="no">below target</span>'}</td></tr>`).join('');
+  const rows=Object.entries(me.scores).map(([sid,v])=>`<tr><td data-l="Skill"><b>${ESC(skillName(t,sid))}</b></td><td class="num" data-l="Knowledge">${v.k}</td><td class="num" data-l="Confidence">${v.c}</td><td class="num" data-l="Proficiency">${v.p} / ${v.target}</td><td data-l="Status"><span class="pill ${QCLS[v.q]}">${QN[v.q]}</span> ${v.met?'<span class="ok">\u2713 ready</span>':'<span class="no">below target</span>'}</td></tr>`).join('');
   const taken=Object.values(D.pr.quiz).filter(r=>r.ans!=null).length;
-  return `<h1>You are ${me.ready}% ready for your role as ${ESC(me.role.name)}.</h1><p class="sub">${ESC(me.unit)} · ${ESC(D.pr.name)}. Scores on skills you have checked or studied come from your own answers.</p>
+  return `${welcomeBanner()}<h1>You are ${me.ready}% ready for your role as ${ESC(me.role.name)}.</h1><p class="sub">${ESC(me.unit)} \u00b7 ${ESC(D.pr.name)}. Scores on skills you have checked or studied come from your own answers.</p>
   <div class="kpis"><div class="kpi hero"><b>${me.ready}%</b><span>Of your required skills at target</span></div><div class="kpi"><b>${Object.values(me.scores).filter(v=>v.q==='mis').length}</b><span>Misinformed areas</span></div><div class="kpi"><b>${Object.keys(D.pr.done).length}</b><span>Courses completed</span></div><div class="kpi"><b>${taken}/5</b><span>Readiness check answered</span></div></div>
   <div class="card"><div class="row-form" style="justify-content:space-between;margin-bottom:8px"><h2>My readiness profile</h2><div class="row-form"><a class="btn" href="#courses">My courses</a><a class="btn pri" href="#measure">Take the readiness check</a></div></div><div class="scroll"><table class="stack"><thead><tr><th>Skill</th><th class="num">Knowledge</th><th class="num">Confidence</th><th class="num">Proficiency / target</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
@@ -379,13 +420,13 @@ function drawQuad(D){
     const x=v=>m.l+v/100*iw,y=v=>m.t+ih-v/100*ih;
     const pts=D.pairs.map((v,i)=>{const jx=(hash(i+'x')%7)-3,jy=(hash(i+'y')%7)-3;return `<circle cx="${(x(v.k)+jx).toFixed(1)}" cy="${(y(v.c)+jy).toFixed(1)}" r="3.4" fill="${QC[v.q]}" fill-opacity=".7"/>`}).join('');
     const qc={mastery:0,doubt:0,mis:0,un:0};D.pairs.forEach(v=>qc[v.q]++);
-    const lab=(t,n,X,Y,a,col)=>`<text x="${X}" y="${Y}" text-anchor="${a}" font-size="13" font-weight="800" fill="${col}">${t} · ${n}</text>`;
+    const lab=(t,n,X,Y,a,col)=>`<text x="${X}" y="${Y}" text-anchor="${a}" font-size="13" font-weight="800" fill="${col}">${t} \u00b7 ${n}</text>`;
     s.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><rect x="${x(60)}" y="${m.t}" width="${x(100)-x(60)}" height="${y(60)-m.t}" fill="var(--tealbg)" opacity=".55"/><rect x="${m.l}" y="${m.t}" width="${x(60)-m.l}" height="${y(60)-m.t}" fill="var(--redbg)" opacity=".55"/>
     <line x1="${x(60)}" x2="${x(60)}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--line)" stroke-width="1.5"/><line x1="${m.l}" x2="${m.l+iw}" y1="${y(60)}" y2="${y(60)}" stroke="var(--line)" stroke-width="1.5"/>
     <line x1="${m.l}" x2="${m.l+iw}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="var(--slate)"/><line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--slate)"/>
     ${pts}
     ${lab('Misinformed',qc.mis,m.l+6,m.t+16,'start','var(--red)')}${lab('Mastery',qc.mastery,m.l+iw-6,m.t+16,'end','var(--teal)')}${lab('Uninformed',qc.un,m.l+6,m.t+ih-8,'start','var(--slate)')}${lab('Doubt',qc.doubt,m.l+iw-6,m.t+ih-8,'end','var(--blue)')}
-    <text x="${m.l+iw/2}" y="${H-8}" text-anchor="middle" font-size="13" fill="var(--slate)">Knowledge →</text><text transform="translate(14 ${m.t+ih/2}) rotate(-90)" text-anchor="middle" font-size="13" fill="var(--slate)">Confidence →</text></svg>`};
+    <text x="${m.l+iw/2}" y="${H-8}" text-anchor="middle" font-size="13" fill="var(--slate)">Knowledge \u2192</text><text transform="translate(14 ${m.t+ih/2}) rotate(-90)" text-anchor="middle" font-size="13" fill="var(--slate)">Confidence \u2192</text></svg>`};
   const ro=new ResizeObserver(draw);ro.observe(s);
 }
 
@@ -406,14 +447,14 @@ function pEngine(D){
 function engineNext(D,mapped){
   const pr=D.pr;const out=[];
   const uncovered=D.used.filter(s=>!pr.assets.some(a=>a.skills.includes(s.id))&&!pr.lessons.some(l=>l.skill===s.id));
-  if(uncovered.length)out.push([`${uncovered.length} required skills have no source material`,uncovered.slice(0,3).map(s=>s.name).join(', ')+(uncovered.length>3?'…':''),'knowledge','Capture knowledge']);
+  if(uncovered.length)out.push([`${uncovered.length} required skills have no source material`,uncovered.slice(0,3).map(s=>s.name).join(', ')+(uncovered.length>3?'\u2026':''),'knowledge','Capture knowledge']);
   const noLesson=D.used.filter(s=>!pr.lessons.some(l=>l.published&&l.skill===s.id));
   if(noLesson.length)out.push([`${noLesson.length} skills have no published lesson`,'Turn captured material into interactive lessons.','content','Create content']);
   const mis=D.gaps.filter(g=>g.why==='mis');
   if(mis.length)out.push([`${mis.length} gaps are driven by confident misconceptions`,`Worst: ${mis[0].unit} on ${mis[0].skill.name}.`,'intervene','Remediate']);
   const notChecked=D.people.length-new Set(D.resp.map(r=>r.p.id)).size;
   if(notChecked>0)out.push([`${notChecked} people have not answered the readiness check`,'Assessment data is incomplete for them.','analytics','View analytics']);
-  return out.map(([h,d,pg,b])=>`<div class="qcard"><b>${ESC(h)}</b><p class="hint" style="margin:3px 0 8px">${ESC(d)}</p><a class="btn sm" href="#${pg}">${b} →</a></div>`).join('')||'<div class="empty">Every step is covered. Keep assessing to keep the model live.</div>';
+  return out.map(([h,d,pg,b])=>`<div class="qcard"><b>${ESC(h)}</b><p class="hint" style="margin:3px 0 8px">${ESC(d)}</p><a class="btn sm" href="#${pg}">${b} \u2192</a></div>`).join('')||'<div class="empty">Every step is covered. Keep assessing to keep the model live.</div>';
 }
 
 function skillChecks(t,name,selected){return `<div class="checks">${t.skills.map(s=>`<label><input type="checkbox" name="${name}" value="${s.id}" ${selected&&selected.includes(s.id)?'checked':''}> ${ESC(s.name)}</label>`).join('')}</div>`}
@@ -423,30 +464,30 @@ function pDefine(D){
   const outs=pr.outcomes.map(o=>`<tr><td data-l="Outcome"><b>${ESC(o.name)}</b></td><td data-l="Measure">${ESC(o.metric)}</td><td data-l="Skills"><div class="chips">${o.skills.map(s=>`<span class="chip">${ESC(skillName(t,s))}</span>`).join('')}</div></td><td data-l=""><button class="btn sm" data-act="delout" data-id="${o.id}" type="button">Remove</button></td></tr>`).join('');
   const roleCards=t.roles.map(r=>{
     const req=Object.entries(r.req);
-    const rows=req.map(([sid,l])=>{const s=t.skills.find(x=>x.id===sid);if(!s)return'';return `<tr><td data-l="Skill">${ESC(s.name)} <span class="hint" style="margin:0">· ${ESC(s.dom)}</span></td><td data-l="Target level"><span class="lvl">${[1,2,3,4,5].map(n=>`<button type="button" class="${n===l?'on':''}" data-act="lvl" data-r="${r.id}" data-s="${sid}" data-l="${n}" title="${LVL_NAME[n]} (proficiency ${TARGET[n]})">${n}</button>`).join('')}</span></td><td class="num" data-l="Target">${TARGET[l]}</td><td data-l=""><button class="btn sm" data-act="unreq" data-r="${r.id}" data-s="${sid}" type="button">Remove</button></td></tr>`}).join('');
+    const rows=req.map(([sid,l])=>{const s=t.skills.find(x=>x.id===sid);if(!s)return'';return `<tr><td data-l="Skill">${ESC(s.name)} <span class="hint" style="margin:0">\u00b7 ${ESC(s.dom)}</span></td><td data-l="Target level"><span class="lvl">${[1,2,3,4,5].map(n=>`<button type="button" class="${n===l?'on':''}" data-act="lvl" data-r="${r.id}" data-s="${sid}" data-l="${n}" title="${LVL_NAME[n]} (proficiency ${TARGET[n]})">${n}</button>`).join('')}</span></td><td class="num" data-l="Target">${TARGET[l]}</td><td data-l=""><button class="btn sm" data-act="unreq" data-r="${r.id}" data-s="${sid}" type="button">Remove</button></td></tr>`}).join('');
     const avail=t.skills.filter(s=>!r.req[s.id]);
     return `<div class="card"><div class="row-form" style="justify-content:space-between"><h2>${ESC(r.name)}</h2><span class="hint" style="margin:0">${req.length} required skills</span></div>
-    <div class="scroll"><table class="stack"><thead><tr><th>Skill</th><th>Target level (1–5)</th><th class="num">Proficiency</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Skill</th><th>Target level (1\u20135)</th><th class="num">Proficiency</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
     ${avail.length?`<div class="row-form" style="margin-top:10px"><select id="add-${r.id}" aria-label="Skill to add to ${ESC(r.name)}">${avail.map(s=>`<option value="${s.id}">${ESC(s.name)}</option>`).join('')}</select><button class="btn sm" data-act="req" data-r="${r.id}" type="button">Add requirement</button></div>`:''}</div>`}).join('');
   return `<h1>Define what ready means for ${ESC(pr.name)}.</h1><p class="sub">Start with the performance outcomes the mission depends on, then map each duty position to the skills and proficiency levels those outcomes need.</p>
-  <div class="card"><h2>Performance outcomes</h2><p class="hint">The engine reports readiness against each outcome.</p>${pr.outcomes.length?`<div class="scroll"><table class="stack"><thead><tr><th>Outcome</th><th>How it’s measured</th><th>Depends on</th><th></th></tr></thead><tbody>${outs}</tbody></table></div>`:'<div class="empty">No outcomes yet.</div>'}
+  <div class="card"><h2>Performance outcomes</h2><p class="hint">The engine reports readiness against each outcome.</p>${pr.outcomes.length?`<div class="scroll"><table class="stack"><thead><tr><th>Outcome</th><th>How it\u2019s measured</th><th>Depends on</th><th></th></tr></thead><tbody>${outs}</tbody></table></div>`:'<div class="empty">No outcomes yet.</div>'}
   <form class="stackf mt" id="outForm"><div class="row-form"><input type="text" id="outName" placeholder="Outcome, e.g. Zero safety stand-downs" required style="flex:2 1 260px"><input type="text" id="outMetric" placeholder="Measure, e.g. 0 incidents" style="flex:1 1 180px"></div>${skillChecks(t,'outSkill')}<div><button class="btn pri" type="submit">Add outcome</button></div></form></div>
   <div class="card"><h2>Skill library</h2><p class="hint">${t.skills.length} skills. Add one and attach it to any role below.</p>
-  <div class="chips" style="margin-bottom:12px">${t.skills.map(s=>`<span class="chip x">${ESC(s.name)} <button type="button" data-act="delskill" data-s="${s.id}" aria-label="Delete ${ESC(s.name)}">×</button></span>`).join('')}</div>
+  <div class="chips" style="margin-bottom:12px">${t.skills.map(s=>`<span class="chip x">${ESC(s.name)} <button type="button" data-act="delskill" data-s="${s.id}" aria-label="Delete ${ESC(s.name)}">\u00d7</button></span>`).join('')}</div>
   <form class="row-form" id="skillForm"><input type="text" id="newSkill" placeholder="New skill, e.g. Night operations" required style="flex:1 1 220px"><input type="text" id="newDom" placeholder="Domain" style="flex:0 1 140px"><button class="btn pri" type="submit">Add skill</button></form></div>
-  ${roleCards}<p class="note">Levels: ${[1,2,3,4,5].map(n=>`${n} ${LVL_NAME[n]} (${TARGET[n]})`).join(' · ')}.</p>`;
+  ${roleCards}<p class="note">Levels: ${[1,2,3,4,5].map(n=>`${n} ${LVL_NAME[n]} (${TARGET[n]})`).join(' \u00b7 ')}.</p>`;
 }
 
 const IV_PROMPTS=['What task do you perform, and when does it matter most?','Walk through the critical steps in order.','What mistakes do new people make most often?','What do people believe that is wrong or out of date?','How do you know the job was done right?'];
 function pKnowledge(D){
   const t=D.t;const pr=D.pr;
-  const rows=pr.assets.map(a=>`<tr><td data-l="Source"><b>${ESC(a.name)}</b>${a.expert?`<div class="hint" style="margin:0">Expert: ${ESC(a.expert)}</div>`:''}</td><td data-l="Type"><span class="pill q-un">${ESC(a.kind)}</span></td><td class="num" data-l="Size">${a.size?a.size+' MB':'—'}</td><td data-l="Skills"><div class="chips">${a.skills.map(s=>`<span class="chip">${ESC(skillName(t,s))}</span>`).join('')||'<span class="chip warn">Untagged</span>'}</div></td><td data-l="Added">${ESC(a.added)}</td><td data-l="">${a.kind==='SME interview'?`<button class="btn sm" data-act="draft" data-id="${a.id}" type="button">Draft lesson</button> `:''}<button class="btn sm" data-act="delasset" data-id="${a.id}" type="button">Remove</button></td></tr>`).join('');
+  const rows=pr.assets.map(a=>`<tr><td data-l="Source"><b>${ESC(a.name)}</b>${a.expert?`<div class="hint" style="margin:0">Expert: ${ESC(a.expert)}</div>`:''}</td><td data-l="Type"><span class="pill q-un">${ESC(a.kind)}</span></td><td class="num" data-l="Size">${a.size?a.size+' MB':'\u2014'}</td><td data-l="Skills"><div class="chips">${a.skills.map(s=>`<span class="chip">${ESC(skillName(t,s))}</span>`).join('')||'<span class="chip warn">Untagged</span>'}</div></td><td data-l="Added">${ESC(a.added)}</td><td data-l="">${a.kind==='SME interview'?`<button class="btn sm" data-act="draft" data-id="${a.id}" type="button">Draft lesson</button> `:''}<button class="btn sm" data-act="delasset" data-id="${a.id}" type="button">Remove</button></td></tr>`).join('');
   return `<h1>Capture knowledge: ${pr.assets.length} sources feed ${ESC(pr.name)}.</h1><p class="sub">Bring in existing PowerPoint, PDF and video material, or capture what your subject-matter experts know through a guided interview. Tag each source to the skills it teaches.</p>
   <div class="grid2e"><div class="card"><h2>Import training material</h2><p class="hint">PDF, PPT/PPTX, DOCX, MP4 or MOV. Files stay on this device; Muster records each file and its skill tags.</p>
   <div class="stackf"><label>Tag new files with skill<select id="impSkill">${t.skills.map(s=>`<option value="${s.id}">${ESC(s.name)}</option>`).join('')}</select></label>
   <label>Choose files<input type="file" id="fileIn" multiple accept=".pdf,.ppt,.pptx,.doc,.docx,.mp4,.mov,.m4v"></label></div></div>
   <div class="card"><h2>Guided SME interview</h2><p class="hint">Five prompts that pull out the steps, the common mistakes and the misconceptions an expert sees.</p>
-  <form class="stackf" id="ivForm"><div class="row-form"><input type="text" id="ivExpert" placeholder="Expert’s name and role" required style="flex:1 1 200px"><select id="ivSkill" aria-label="Skill this interview covers">${t.skills.map(s=>`<option value="${s.id}">${ESC(s.name)}</option>`).join('')}</select></div>
+  <form class="stackf" id="ivForm"><div class="row-form"><input type="text" id="ivExpert" placeholder="Expert\u2019s name and role" required style="flex:1 1 200px"><select id="ivSkill" aria-label="Skill this interview covers">${t.skills.map(s=>`<option value="${s.id}">${ESC(s.name)}</option>`).join('')}</select></div>
   ${IV_PROMPTS.map((q,i)=>`<label>${i+1}. ${q}<textarea id="ivA${i}" rows="2"></textarea></label>`).join('')}<div><button class="btn pri" type="submit">Save interview</button></div></form></div></div>
   <div class="card mt"><h2>Knowledge sources</h2>${pr.assets.length?`<div class="scroll"><table class="stack"><thead><tr><th>Source</th><th>Type</th><th class="num">Size</th><th>Teaches</th><th>Added</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="empty">No sources yet. Import files or record an interview.</div>'}</div>`;
 }
@@ -455,9 +496,9 @@ function pGraph(D){
   const t=D.t;const pr=D.pr;
   const doms=[...new Set(t.skills.map(s=>s.dom))];
   const rows=doms.map(d=>{const sk=t.skills.filter(s=>s.dom===d);return sk.map((s,i)=>{const v=D.cell('all',s.id);const src=pr.assets.filter(a=>a.skills.includes(s.id));const ls=pr.lessons.filter(l=>l.skill===s.id);const outs=pr.outcomes.filter(o=>o.skills.includes(s.id));const roles=t.roles.filter(r=>r.req[s.id]);
-    return `<tr><td data-l="Domain">${i===0?`<b>${ESC(d)}</b>`:''}</td><td data-l="Skill"><b>${ESC(s.name)}</b></td><td class="num" data-l="Ready">${v===null?'<span class="no">not required</span>':`<b style="color:${toneCol(v)}">${v}%</b>`}</td><td data-l="Outcomes">${outs.length}</td><td data-l="Roles">${roles.map(r=>ESC(r.name)).join(', ')||'—'}</td><td data-l="Sources"><div class="chips">${src.map(a=>`<span class="chip">${ESC(a.kind)}</span>`).join('')}${ls.map(l=>`<span class="chip">${l.published?'Lesson':'Draft'}</span>`).join('')}${roles.length&&!src.length&&!ls.length?'<span class="chip warn">No content</span>':''}</div></td></tr>`}).join('')}).join('');
+    return `<tr><td data-l="Domain">${i===0?`<b>${ESC(d)}</b>`:''}</td><td data-l="Skill"><b>${ESC(s.name)}</b></td><td class="num" data-l="Ready">${v===null?'<span class="no">not required</span>':`<b style="color:${toneCol(v)}">${v}%</b>`}</td><td data-l="Outcomes">${outs.length}</td><td data-l="Roles">${roles.map(r=>ESC(r.name)).join(', ')||'\u2014'}</td><td data-l="Sources"><div class="chips">${src.map(a=>`<span class="chip">${ESC(a.kind)}</span>`).join('')}${ls.map(l=>`<span class="chip">${l.published?'Lesson':'Draft'}</span>`).join('')}${roles.length&&!src.length&&!ls.length?'<span class="chip warn">No content</span>':''}</div></td></tr>`}).join('')}).join('');
   return `<h1>Knowledge graph: ${t.skills.length} skills in ${doms.length} domains.</h1><p class="sub">Every source, lesson and outcome is mapped to a taxonomy of domains and skills, and to the duty positions that need them. This is what the readiness model is built on.</p>
-  <div class="card"><div class="fig" id="mapFig" style="min-height:480px"></div><div class="legend"><span><i style="background:var(--teal)"></i>80%+ ready</span><span><i style="background:var(--amb)"></i>55–79%</span><span><i style="background:var(--red)"></i>Below 55%</span><span>Inner ring: roles · outer ring: skills · node size: people who need it</span></div></div>
+  <div class="card"><div class="fig" id="mapFig" style="min-height:480px"></div><div class="legend"><span><i style="background:var(--teal)"></i>80%+ ready</span><span><i style="background:var(--amb)"></i>55\u201379%</span><span><i style="background:var(--red)"></i>Below 55%</span><span>Inner ring: roles \u00b7 outer ring: skills \u00b7 node size: people who need it</span></div></div>
   <div class="card"><h2>Taxonomy</h2><div class="scroll"><table class="stack"><thead><tr><th>Domain</th><th>Skill</th><th class="num">Ready</th><th>Outcomes</th><th>Duty positions</th><th>Sources</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 function drawMap(D){
@@ -470,9 +511,9 @@ function drawMap(D){
     let e='';rp.forEach(a=>sp.forEach(b=>{if(a.r.req[b.k.id])e+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${toneCol(b.v)}" stroke-opacity=".35" stroke-width="${1+a.r.req[b.k.id]*.6}"/>`}));
     const small=W<520;
     const skN=sp.map(p=>{const rad=8+14*p.need/maxN;const right=Math.cos(p.a)>.15,left=Math.cos(p.a)<-.15;const lx=p.x+(right?rad+6:left?-rad-6:0),ly=p.y+(right||left?4:(Math.sin(p.a)<0?-rad-6:rad+15));
-      const nm=small&&p.k.name.length>14?p.k.name.slice(0,13)+'…':p.k.name;
+      const nm=small&&p.k.name.length>14?p.k.name.slice(0,13)+'\u2026':p.k.name;
       return `<circle cx="${p.x}" cy="${p.y}" r="${rad}" fill="${toneCol(p.v)}"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" stroke="none">${p.v}</text><text x="${lx}" y="${ly}" text-anchor="${right?'start':left?'end':'middle'}" font-size="${small?11:13}" font-weight="700" fill="var(--ink)">${ESC(nm)}</text>`}).join('');
-    const rN=rp.map(p=>`<rect x="${p.x-48}" y="${p.y-14}" width="96" height="28" rx="14" fill="var(--ink)"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--bg)" stroke="none">${ESC(p.r.name.length>14?p.r.name.slice(0,13)+'…':p.r.name)}</text>`).join('');
+    const rN=rp.map(p=>`<rect x="${p.x-48}" y="${p.y-14}" width="96" height="28" rx="14" fill="var(--ink)"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--bg)" stroke="none">${ESC(p.r.name.length>14?p.r.name.slice(0,13)+'\u2026':p.r.name)}</text>`).join('');
     s.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${e}<circle cx="${cx}" cy="${cy}" r="34" fill="var(--yel)"/><text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="16" font-weight="800" fill="#101418" stroke="none">${D.overall}%</text><text x="${cx}" y="${cy+13}" text-anchor="middle" font-size="10" font-weight="700" fill="#101418" stroke="none">ready</text>${rN}${skN}</svg>`};
   const ro2=new ResizeObserver(draw);ro2.observe(s);
 }
@@ -486,11 +527,12 @@ function pContent(D){
   <label>Skill<select id="lSkill">${t.skills.map(s=>`<option value="${s.id}" ${s.id===L.skill?'selected':''}>${ESC(s.name)}</option>`).join('')}</select></label>
   <div><div class="hint" style="margin:0 0 4px;font-weight:700">Built from sources</div><div class="checks">${pr.assets.map(a=>`<label><input type="checkbox" name="lAsset" value="${a.id}" ${L.assets.includes(a.id)?'checked':''}> ${ESC(a.name)}</label>`).join('')||'<span class="hint">No sources captured yet.</span>'}</div></div>
   <label>Lesson text<textarea id="lBody" rows="6">${ESC(L.body)}</textarea></label>
-  <label>Key facts, one per line as “Prompt | Answer”<textarea id="lFacts" rows="5">${ESC((L.facts||[]).map(f=>f.join(' | ')).join('\n'))}</textarea></label>
+  <label>Key facts, one per line as \u201cPrompt | Answer\u201d<textarea id="lFacts" rows="5">${ESC((L.facts||[]).map(f=>f.join(' | ')).join('\n'))}</textarea></label>
   <div class="row-form"><button class="btn pri" type="submit">Save</button><button class="btn" type="button" data-act="genq">Generate quiz from key facts</button><button class="btn" type="button" data-act="publ">${L.published?'Unpublish':'Publish'}</button><button class="btn warn" type="button" data-act="dell">Delete</button></div></form>
-  <h3 class="mt">Quiz preview · ${L.quiz.length} questions</h3>${L.quiz.length?L.quiz.map((q,i)=>`<div class="qcard"><b>${i+1}. ${ESC(q.q)}</b><div class="hint" style="margin:4px 0 0">${q.opts.map((o,j)=>j===q.a?`<b class="ok">✓ ${ESC(o)}</b>`:ESC(o)).join(' · ')}</div></div>`).join(''):'<p class="hint">Add at least two key facts, then generate. Each fact becomes a question; the other answers become the distractors.</p>'}
+  <h3 class="mt">Quiz preview \u00b7 ${L.quiz.length} questions</h3>${L.quiz.length?L.quiz.map((q,i)=>`<div class="qcard"><b>${i+1}. ${ESC(q.q)}</b><div class="hint" style="margin:4px 0 0">${q.opts.map((o,j)=>j===q.a?`<b class="ok">\u2713 ${ESC(o)}</b>`:ESC(o)).join(' \u00b7 ')}</div></div>`).join(''):'<p class="hint">Add at least two key facts, then generate. Each fact becomes a question; the other answers become the distractors.</p>'}
   <p class="note">Learners rate their confidence on every question, so the quiz feeds the knowledge-vs-confidence model.</p></div>`}
-  return `<h1>Create content: ${pr.lessons.filter(l=>l.published).length} lessons live for ${ESC(pr.name)}.</h1><p class="sub">Turn captured material into short interactive lessons. Each lesson targets one skill and ends with a confidence-rated quiz built from its key facts. You keep editorial control over every word.</p>
+  const live=pr.lessons.filter(l=>l.published).length;
+  return `<h1>Create content: ${live} lesson${live===1?'':'s'} live for ${ESC(pr.name)}.</h1><p class="sub">Turn captured material into short interactive lessons. Each lesson targets one skill and ends with a confidence-rated quiz built from its key facts. You keep editorial control over every word.</p>
   <div class="card"><div class="row-form" style="justify-content:space-between;margin-bottom:6px"><h2>Lessons</h2><button class="btn pri" data-act="newl" type="button">New lesson</button></div>${pr.lessons.length?`<div class="scroll"><table class="stack"><thead><tr><th>Lesson</th><th>Skill</th><th>Status</th><th class="num">Questions</th><th class="num">Completions</th><th></th></tr></thead><tbody>${list}</tbody></table></div>`:'<div class="empty">No lessons yet.</div>'}</div>${ed}`;
 }
 
@@ -499,11 +541,11 @@ function pCourses(D){
   const mine=pr.lessons.filter(l=>l.published);
   if(quizRun&&quizRun.src==='lesson'){const L=pr.lessons.find(l=>l.id===quizRun.lessonId);return `<h1>${ESC(L.title)}</h1><p class="sub">${ESC(skillName(D.t,L.skill))}</p><div class="card">${quizHTML(D)}</div>`}
   const L=mine.find(l=>l.id===openLesson);
-  if(L)return `<h1>${ESC(L.title)}</h1><p class="sub">${ESC(skillName(D.t,L.skill))} · ${L.quiz.length} questions</p><div class="card"><div class="lessonbody">${ESC(L.body)}</div>
+  if(L)return `<h1>${ESC(L.title)}</h1><p class="sub">${ESC(skillName(D.t,L.skill))} \u00b7 ${L.quiz.length} questions</p><div class="card"><div class="lessonbody">${ESC(L.body)}</div>
   ${L.facts&&L.facts.length?`<h3>Key facts</h3><div class="scroll"><table><tbody>${L.facts.map(f=>`<tr><td><b>${ESC(f[0])}</b></td><td>${ESC(f[1])}</td></tr>`).join('')}</tbody></table></div>`:''}
   <div class="row-form mt">${L.quiz.length?`<button class="btn pri" data-act="lstart" data-id="${L.id}" type="button">Take the quiz</button>`:''}<button class="btn" data-act="lback" type="button">Back to courses</button></div></div>`;
   return `<h1>My courses</h1><p class="sub">Short lessons for your role as ${ESC(me.role.name)}. Each ends with a quiz; how sure you are counts as much as the answer.</p>
-  <div class="card">${mine.length?`<div class="scroll"><table class="stack"><thead><tr><th>Lesson</th><th>Skill</th><th>For your role</th><th>Status</th><th></th></tr></thead><tbody>${mine.map(l=>`<tr><td data-l="Lesson"><b>${ESC(l.title)}</b></td><td data-l="Skill">${ESC(skillName(D.t,l.skill))}</td><td data-l="For your role">${me.scores[l.skill]?'Required':'Optional'}</td><td data-l="Status">${pr.done[l.id]!=null?`<span class="pill q-mastery">Done · ${pr.done[l.id]}%</span>`:'<span class="pill q-un">Not started</span>'}</td><td data-l=""><button class="btn sm pri" data-act="lopen" data-id="${l.id}" type="button">${pr.done[l.id]!=null?'Review':'Start'}</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No published lessons yet.</div>'}</div>`;
+  <div class="card">${mine.length?`<div class="scroll"><table class="stack"><thead><tr><th>Lesson</th><th>Skill</th><th>For your role</th><th>Status</th><th></th></tr></thead><tbody>${mine.map(l=>`<tr><td data-l="Lesson"><b>${ESC(l.title)}</b></td><td data-l="Skill">${ESC(skillName(D.t,l.skill))}</td><td data-l="For your role">${me.scores[l.skill]?'Required':'Optional'}</td><td data-l="Status">${pr.done[l.id]!=null?`<span class="pill q-mastery">Done \u00b7 ${pr.done[l.id]}%</span>`:'<span class="pill q-un">Not started</span>'}</td><td data-l=""><button class="btn sm pri" data-act="lopen" data-id="${l.id}" type="button">${pr.done[l.id]!=null?'Review':'Start'}</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No published lessons yet.</div>'}</div>`;
 }
 
 function pMeasure(D){
@@ -513,11 +555,11 @@ function pMeasure(D){
   const ps=D.people.filter(p=>p.unit===u);
   const rows=ps.map(p=>{const v=Object.entries(p.scores);const qc={mastery:0,doubt:0,mis:0,un:0};v.forEach(([,x])=>qc[x.q]++);
     return `<tr><td data-l="Name"><b>${ESC(p.name)}</b></td><td data-l="Role">${ESC(p.role.name)}</td><td class="num" data-l="Ready"><b style="color:${toneCol(p.ready)}">${p.ready}%</b></td><td data-l="Skills"><div class="dots">${v.map(([sid,x])=>`<span class="dot" style="background:${QC[x.q]}" title="${ESC(skillName(D.t,sid))}: ${QN[x.q]}, proficiency ${x.p}/${x.target}"></span>`).join('')}</div></td><td data-l="Profile">${['mis','un','doubt'].filter(q=>qc[q]).map(q=>`<span class="pill ${QCLS[q]}">${qc[q]} ${QN[q]}</span>`).join(' ')||'<span class="pill q-mastery">All mastery</span>'}</td></tr>`}).join('');
-  return `<h1>Assess: ${ESC(u)} is ${D.unitScore(u)}% ready.</h1><p class="sub">Ongoing assessment of knowledge, confidence and proficiency for every person, scored against their duty position — competency, not completion.</p>
+  return `<h1>Assess: ${ESC(u)} is ${D.unitScore(u)}% ready.</h1><p class="sub">Ongoing assessment of knowledge, confidence and proficiency for every person, scored against their duty position \u2014 competency, not completion.</p>
   <div class="card"><div class="row-form" style="justify-content:space-between;margin-bottom:6px"><h2>Team roster</h2><label class="ctl" for="unitSel">Unit <select id="unitSel">${units.map(x=>`<option ${x===u?'selected':''}>${ESC(x)}</option>`).join('')}</select></label></div>
   <div class="legend" style="margin:0 0 8px">${Object.keys(QN).map(q=>`<span><i style="background:${QC[q]}"></i>${QN[q]}</span>`).join('')}</div>
   <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th class="num">Ready</th><th>Each required skill</th><th>Gaps</th></tr></thead><tbody>${rows}</tbody></table></div></div>
-  <div class="card"><h2>Readiness check</h2><p class="hint">The learner experience: answer, then rate confidence. Results update “You” in ${ESC(units[0])}.</p>${quiz}</div>`;
+  <div class="card"><h2>Readiness check</h2><p class="hint">The learner experience: answer, then rate confidence. Results update \u201cYou\u201d in ${ESC(units[0])}.</p>${quiz}</div>`;
 }
 
 function quizHTML(D){
@@ -528,9 +570,9 @@ function quizHTML(D){
   }
   const qs=quizRun.qs;const i=quizRun.i;const q=qs[i];
   const order=q.opts.map((_,j)=>j).sort((a,b)=>hash(q.q+a)-hash(q.q+b));
-  return `<div class="quiz"><div class="progress"><div style="width:${i/qs.length*100}%"></div></div><div class="hint">Question ${i+1} of ${qs.length} · ${ESC(skillName(D.t,q.skill))}</div>
+  return `<div class="quiz"><div class="progress"><div style="width:${i/qs.length*100}%"></div></div><div class="hint">Question ${i+1} of ${qs.length} \u00b7 ${ESC(skillName(D.t,q.skill))}</div>
   <div class="qtext">${ESC(q.q)}</div>${order.map(o=>`<button type="button" class="opt ${quizRun.sel===o?'sel':''}" data-act="qopt" data-o="${o}">${ESC(q.opts[o])}</button>`).join('')}
-  ${quizRun.sel!==null?`<div class="hint" style="margin-top:12px">How sure are you?</div><div class="conf">${[['sure','I’m sure'],['think','I think so'],['guess','Just guessing']].map(([k,l])=>`<button type="button" class="btn" data-act="qconf" data-c="${k}">${l}</button>`).join('')}</div>`:''}
+  ${quizRun.sel!==null?`<div class="hint" style="margin-top:12px">How sure are you?</div><div class="conf">${[['sure','I\u2019m sure'],['think','I think so'],['guess','Just guessing']].map(([k,l])=>`<button type="button" class="btn" data-act="qconf" data-c="${k}">${l}</button>`).join('')}</div>`:''}
   <div style="margin-top:14px"><button class="btn sm" data-act="qcancel" type="button">Cancel</button></div></div>`;
 }
 
@@ -538,7 +580,7 @@ function pIntervene(D){
   const ivs=D.pr.ivs;
   const gapRows=D.gaps.slice(0,12).map((g,ix)=>{const f=FIX[g.why];const has=ivs.some(i=>i.unit===g.unit&&i.skill===g.skill.id&&i.status!=='done');
     return `<tr><td data-l="Unit"><b>${ESC(g.unit)}</b></td><td data-l="Skill">${ESC(g.skill.name)}</td><td class="num" data-l="At target"><b style="color:${toneCol(g.pct)}">${g.pct}%</b> <span class="hint">${g.people-g.miss}/${g.people}</span></td><td data-l="Why"><span class="pill ${QCLS[g.why]}">${QN[g.why]}</span><div class="hint" style="margin:3px 0 0;max-width:34ch">${f.why}</div></td><td data-l="Recommended">${f.label}</td><td data-l="">${has?'<span class="hint">Planned</span>':`<button class="btn sm pri" type="button" data-act="assign" data-ix="${ix}">Assign</button>`}</td></tr>`}).join('');
-  const col=(st,title)=>{const list=ivs.filter(i=>i.status===st);return `<div class="col"><h3><span>${title}</span><span>${list.length}</span></h3>${list.map(iv=>`<div class="iv"><b>${ESC(TYPE_NAME[iv.type])}: ${ESC(skillName(D.t,iv.skill))}</b><div class="meta">${ESC(iv.unit)} · Owner ${ESC(iv.owner)} · Due ${ESC(iv.due)}${iv.gain!=null?` · <span class="gain">+${iv.gain} pts at target</span>`:''}</div>${st==='planned'?`<button class="btn sm" data-act="ivgo" data-id="${iv.id}" type="button">Start</button> <button class="btn sm" data-act="ivdel" data-id="${iv.id}" type="button">Remove</button>`:st==='active'?`<button class="btn sm pri" data-act="ivdone" data-id="${iv.id}" type="button">Mark complete</button>`:''}</div>`).join('')||'<div class="empty">None</div>'}</div>`};
+  const col=(st,title)=>{const list=ivs.filter(i=>i.status===st);return `<div class="col"><h3><span>${title}</span><span>${list.length}</span></h3>${list.map(iv=>`<div class="iv"><b>${ESC(TYPE_NAME[iv.type])}: ${ESC(skillName(D.t,iv.skill))}</b><div class="meta">${ESC(iv.unit)} \u00b7 Owner ${ESC(iv.owner)} \u00b7 Due ${ESC(iv.due)}${iv.gain!=null?` \u00b7 <span class="gain">+${iv.gain} pts at target</span>`:''}</div>${st==='planned'?`<button class="btn sm" data-act="ivgo" data-id="${iv.id}" type="button">Start</button> <button class="btn sm" data-act="ivdel" data-id="${iv.id}" type="button">Remove</button>`:st==='active'?`<button class="btn sm pri" data-act="ivdone" data-id="${iv.id}" type="button">Mark complete</button>`:''}</div>`).join('')||'<div class="empty">None</div>'}</div>`};
   return `<h1>Remediate: ${D.gaps.length} gaps, ${D.gaps.filter(g=>g.why==='mis').length} driven by misinformation.</h1><p class="sub">Muster finds where each gap is and why it exists, then recommends the fix that matches the cause. Completing a remediation re-measures the unit.</p>
   <div class="card"><h2>Gaps ranked by risk</h2><p class="hint">Misinformed gaps are weighted higher: confident errors cause operational failures.</p>${D.gaps.length?`<div class="scroll"><table class="stack"><thead><tr><th>Unit</th><th>Skill</th><th class="num">At target</th><th>Root cause</th><th>Recommended</th><th></th></tr></thead><tbody>${gapRows}</tbody></table></div>`:'<div class="empty">No gaps under 80%. Raise targets in Outcomes & roles to stretch the force.</div>'}</div>
   <div class="card"><h2>Remediation plan</h2><div class="board">${col('planned','Planned')}${col('active','In progress')}${col('done','Complete')}</div></div>`;
@@ -553,15 +595,15 @@ function pAnalytics(D){
   // questions
   const qstats=Q.map((q,qi)=>{const rs=R.filter(r=>r.qi===qi);const miss=rs.filter(r=>!r.ok);const dist=q.opts.map((_,j)=>rs.filter(r=>r.ans===j).length);const confWrong=miss.filter(r=>r.conf>=60).length;return {q,qi,n:rs.length,miss,rate:rs.length?Math.round(100*miss.length/rs.length):0,dist,confWrong}}).sort((a,b)=>b.rate-a.rate);
   const qcards=qstats.map(s=>`<div class="qcard"><div class="row-form" style="justify-content:space-between"><b style="max-width:60ch">${ESC(s.q.q)}</b><span class="pill ${s.rate>=40?'q-mis':s.rate>=20?'q-doubt':'q-mastery'}">${s.rate}% missed</span></div>
-    <div class="hint" style="margin:2px 0 8px">${ESC(skillName(t,s.q.skill))} · ${s.n} responses · ${s.confWrong} wrong answers given with confidence</div>
-    <div class="dist">${s.q.opts.map((o,j)=>{const pct=s.n?Math.round(100*s.dist[j]/s.n):0;return `<div class="row"><div class="bar"><span style="width:${pct}%;background:${j===s.q.a?'var(--tealbg)':s.dist[j]?'var(--redbg)':'transparent'}"></span><em>${j===s.q.a?'✓ ':''}${ESC(o)}</em></div><span class="num">${pct}%</span></div>`}).join('')}</div>
-    ${s.miss.length?`<details style="margin-top:6px"><summary class="hint" style="cursor:pointer;margin:0">Affected learners (${s.miss.length})</summary><div class="chips" style="margin-top:6px">${s.miss.map(r=>`<span class="chip">${ESC(r.p.name)} · ${ESC(r.p.unit)}</span>`).join('')}</div></details>`:''}</div>`).join('');
+    <div class="hint" style="margin:2px 0 8px">${ESC(skillName(t,s.q.skill))} \u00b7 ${s.n} responses \u00b7 ${s.confWrong} wrong answers given with confidence</div>
+    <div class="dist">${s.q.opts.map((o,j)=>{const pct=s.n?Math.round(100*s.dist[j]/s.n):0;return `<div class="row"><div class="bar"><span style="width:${pct}%;background:${j===s.q.a?'var(--tealbg)':s.dist[j]?'var(--redbg)':'transparent'}"></span><em>${j===s.q.a?'\u2713 ':''}${ESC(o)}</em></div><span class="num">${pct}%</span></div>`}).join('')}</div>
+    ${s.miss.length?`<details style="margin-top:6px"><summary class="hint" style="cursor:pointer;margin:0">Affected learners (${s.miss.length})</summary><div class="chips" style="margin-top:6px">${s.miss.map(r=>`<span class="chip">${ESC(r.p.name)} \u00b7 ${ESC(r.p.unit)}</span>`).join('')}</div></details>`:''}</div>`).join('');
   // domains
   const doms=[...new Set(D.used.map(s=>s.dom))].map(d=>{const vals=D.people.flatMap(p=>Object.entries(p.scores).filter(([sid])=>(t.skills.find(s=>s.id===sid)||{}).dom===d).map(([,v])=>v.p));return [d,vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):0]}).sort((a,b)=>a[1]-b[1]);
   // patterns
   const skillAvg=D.used.map(s=>[s,D.cell('all',s.id)]).filter(x=>x[1]!==null).sort((a,b)=>b[1]-a[1]);
   // instructors
-  const inst=t.units.map((u,i)=>{const rs=R.filter(r=>r.p.unit===u);const ps=D.people.filter(p=>p.unit===u);const poss=ps.reduce((a,p)=>a+Q.filter(q=>p.scores[q.skill]).length,0);return {name:t.instructors[i]||'—',u,n:ps.length,score:rs.length?Math.round(100*rs.filter(r=>r.ok).length/rs.length):0,rr:poss?Math.round(100*rs.length/poss):0,ready:D.unitScore(u)}});
+  const inst=t.units.map((u,i)=>{const rs=R.filter(r=>r.p.unit===u);const ps=D.people.filter(p=>p.unit===u);const poss=ps.reduce((a,p)=>a+Q.filter(q=>p.scores[q.skill]).length,0);return {name:t.instructors[i]||'\u2014',u,n:ps.length,score:rs.length?Math.round(100*rs.filter(r=>r.ok).length/rs.length):0,rr:poss?Math.round(100*rs.length/poss):0,ready:D.unitScore(u)}});
   const iu=S.instr&&inst.some(x=>x.name===S.instr)?S.instr:'all';
   const instShown=iu==='all'?inst:inst.filter(x=>x.name===iu);
   // at risk
@@ -571,11 +613,11 @@ function pAnalytics(D){
   <div class="grid2e"><div class="card"><h2>Knowledge patterns</h2><p class="hint">Organisation-wide strengths and gaps, by share of people at target.</p>
    <h3>Strengths</h3><div class="bars">${skillAvg.slice(0,3).map(([s,v])=>`<div class="row"><span>${ESC(s.name)}</span><div class="track"><div class="fill" style="width:${v}%;background:${toneCol(v)}"></div></div><span class="v">${v}%</span></div>`).join('')}</div>
    <h3 class="mt">Gaps</h3><div class="bars">${skillAvg.slice(-3).reverse().map(([s,v])=>`<div class="row"><span>${ESC(s.name)}</span><div class="track"><div class="fill" style="width:${v}%;background:${toneCol(v)}"></div></div><span class="v">${v}%</span></div>`).join('')}</div></div>
-  <div class="card"><h2>Domain proficiency</h2><p class="hint">Average proficiency score (0–100) across each knowledge domain.</p><div class="bars">${doms.map(([d,v])=>`<div class="row"><span>${ESC(d)}</span><div class="track"><div class="fill" style="width:${v}%;background:${toneCol(v)}"></div></div><span class="v">${v}</span></div>`).join('')}</div></div></div>
+  <div class="card"><h2>Domain proficiency</h2><p class="hint">Average proficiency score (0\u2013100) across each knowledge domain.</p><div class="bars">${doms.map(([d,v])=>`<div class="row"><span>${ESC(d)}</span><div class="track"><div class="fill" style="width:${v}%;background:${toneCol(v)}"></div></div><span class="v">${v}</span></div>`).join('')}</div></div></div>
   <div class="card mt"><h2>Most-missed questions</h2><p class="hint">Readiness check questions ranked by miss rate, with the answer distribution and who missed them.</p>${qcards}</div>
   <div class="card"><div class="row-form" style="justify-content:space-between;margin-bottom:6px"><h2>Instructor quality</h2><label class="ctl" for="instSel">Instructor <select id="instSel"><option value="all">All instructors</option>${inst.map(x=>`<option ${x.name===iu?'selected':''}>${ESC(x.name)}</option>`).join('')}</select></label></div>
    <div class="scroll"><table class="stack"><thead><tr><th>Instructor</th><th>Unit</th><th class="num">Learners</th><th class="num">Avg score</th><th class="num">Response rate</th><th class="num">Unit readiness</th></tr></thead><tbody>${instShown.map(x=>`<tr><td data-l="Instructor"><b>${ESC(x.name)}</b></td><td data-l="Unit">${ESC(x.u)}</td><td class="num" data-l="Learners">${x.n}</td><td class="num" data-l="Avg score"><b style="color:${toneCol(x.score)}">${x.score}%</b></td><td class="num" data-l="Response rate">${x.rr}%</td><td class="num" data-l="Readiness">${x.ready}%</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="card"><h2>At-risk learners</h2><p class="hint">Under 50% ready, or holding two or more confident misconceptions. Each gets a recommended remediation.</p>${risk.length?`<div class="scroll"><table class="stack"><thead><tr><th>Learner</th><th>Unit · role</th><th class="num">Ready</th><th>Misinformed</th><th>Recommended</th><th></th></tr></thead><tbody>${risk.map(x=>{const w=x.worst;const f=w?FIX[w[1].q==='mastery'?'doubt':w[1].q]:null;const has=w&&D.pr.ivs.some(i=>i.unit===x.p.unit&&i.skill===w[0]&&i.status!=='done');return `<tr><td data-l="Learner"><b>${ESC(x.p.name)}</b></td><td data-l="Unit · role">${ESC(x.p.unit)} · ${ESC(x.p.role.name)}</td><td class="num" data-l="Ready"><b style="color:${toneCol(x.p.ready)}">${x.p.ready}%</b></td><td data-l="Misinformed">${x.mis}</td><td data-l="Recommended">${w?`${f.label}: ${ESC(skillName(t,w[0]))}`:'—'}</td><td data-l="">${w?(has?'<span class="hint">Planned</span>':`<button class="btn sm pri" type="button" data-act="riskassign" data-u="${ESC(x.p.unit)}" data-s="${w[0]}" data-q="${w[1].q==='mastery'?'doubt':w[1].q}">Assign</button>`):''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No learners at risk.</div>'}</div>`;
+  <div class="card"><h2>At-risk learners</h2><p class="hint">Under 50% ready, or holding two or more confident misconceptions. Each gets a recommended remediation.</p>${risk.length?`<div class="scroll"><table class="stack"><thead><tr><th>Learner</th><th>Unit \u00b7 role</th><th class="num">Ready</th><th>Misinformed</th><th>Recommended</th><th></th></tr></thead><tbody>${risk.map(x=>{const w=x.worst;const f=w?FIX[w[1].q==='mastery'?'doubt':w[1].q]:null;const has=w&&D.pr.ivs.some(i=>i.unit===x.p.unit&&i.skill===w[0]&&i.status!=='done');return `<tr><td data-l="Learner"><b>${ESC(x.p.name)}</b></td><td data-l="Unit \u00b7 role">${ESC(x.p.unit)} \u00b7 ${ESC(x.p.role.name)}</td><td class="num" data-l="Ready"><b style="color:${toneCol(x.p.ready)}">${x.p.ready}%</b></td><td data-l="Misinformed">${x.mis}</td><td data-l="Recommended">${w?`${f.label}: ${ESC(skillName(t,w[0]))}`:'\u2014'}</td><td data-l="">${w?(has?'<span class="hint">Planned</span>':`<button class="btn sm pri" type="button" data-act="riskassign" data-u="${ESC(x.p.unit)}" data-s="${w[0]}" data-q="${w[1].q==='mastery'?'doubt':w[1].q}">Assign</button>`):''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No learners at risk.</div>'}</div>`;
 }
 
 function taskState(pr,p,sid){const k=p.id+'|'+sid;if(k in pr.signoffs)return pr.signoffs[k];const v=p.scores[sid];return v.met?hash(k)%100<75:hash(k)%100<12}
@@ -584,8 +626,8 @@ function pTasks(D){
   if(S.role==='learner'){const me=D.people.find(p=>p.isYou);const ts=Object.keys(me.scores);
     return `<h1>My tasklist: ${ts.filter(s=>taskState(pr,me,s)).length} of ${ts.length+1} done.</h1><p class="sub">Proficiency is tracked on and off the platform. Hands-on tasks are signed off by your leader; the readiness check completes itself.</p>
     <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Task</th><th>Skill</th><th>Type</th><th>Status</th></tr></thead><tbody>
-    <tr><td data-l="Task"><b>Complete the readiness check</b></td><td data-l="Skill">All</td><td data-l="Type">Quiz</td><td data-l="Status">${Object.values(pr.quiz).filter(r=>r.ans!=null).length>=5?'<span class="ok">✓ Done</span>':'<a class="btn sm pri" href="#measure">Start</a>'}</td></tr>
-    ${ts.map(s=>`<tr><td data-l="Task"><b>${ESC(TASKS[s]||'Demonstrate '+skillName(D.t,s))}</b></td><td data-l="Skill">${ESC(skillName(D.t,s))}</td><td data-l="Type">Hands-on</td><td data-l="Status">${taskState(pr,me,s)?'<span class="ok">✓ Signed off</span>':'<span class="no">Awaiting sign-off</span>'}</td></tr>`).join('')}</tbody></table></div></div>`}
+    <tr><td data-l="Task"><b>Complete the readiness check</b></td><td data-l="Skill">All</td><td data-l="Type">Quiz</td><td data-l="Status">${Object.values(pr.quiz).filter(r=>r.ans!=null).length>=5?'<span class="ok">\u2713 Done</span>':'<a class="btn sm pri" href="#measure">Start</a>'}</td></tr>
+    ${ts.map(s=>`<tr><td data-l="Task"><b>${ESC(TASKS[s]||'Demonstrate '+skillName(D.t,s))}</b></td><td data-l="Skill">${ESC(skillName(D.t,s))}</td><td data-l="Type">Hands-on</td><td data-l="Status">${taskState(pr,me,s)?'<span class="ok">\u2713 Signed off</span>':'<span class="no">Awaiting sign-off</span>'}</td></tr>`).join('')}</tbody></table></div></div>`}
   const units=D.t.units;const u=units.includes(S.unit)?S.unit:units[0];
   const roles=D.t.roles.filter(r=>D.people.some(p=>p.unit===u&&p.role===r));
   const total=D.people.reduce((a,p)=>a+Object.keys(p.scores).length,0);const done=D.people.reduce((a,p)=>a+Object.keys(p.scores).filter(s=>taskState(pr,p,s)).length,0);
@@ -597,7 +639,7 @@ function pTasks(D){
 function pWorkspace(){
   const cards=S.clients.map(c=>{const ps=S.projects.filter(p=>p.clientId===c.id);
     return `<div class="card" style="margin:0"><div class="row-form" style="justify-content:space-between"><h2>${ESC(c.name)}</h2><button class="btn sm warn" data-act="delclient" data-id="${c.id}" type="button">${delArm===c.id?'Confirm delete':'Delete'}</button></div><p class="hint">${ps.length} project${ps.length===1?'':'s'}</p>
-    ${ps.map(p=>{const D=compute(p);return `<div class="proj ${p.id===S.cur?'cur':''}"><div><b>${ESC(p.name)}</b><div class="hint" style="margin:0">${TEMPLATES[p.tpl].label} · ${D.people.length} people · <b style="color:${toneCol(D.overall)}">${D.overall}% ready</b></div></div><div class="row-form">${p.id===S.cur?'<span class="pill q-mastery">Open</span>':`<button class="btn sm" data-act="open" data-id="${p.id}" type="button">Open</button>`}<button class="btn sm warn" data-act="delproj" data-id="${p.id}" type="button">${delArm===p.id?'Confirm':'Delete'}</button></div></div>`}).join('')||'<div class="empty">No projects yet.</div>'}</div>`}).join('');
+    ${ps.map(p=>{const D=compute(p);return `<div class="proj ${p.id===S.cur?'cur':''}"><div><b>${ESC(p.name)}</b><div class="hint" style="margin:0">${TEMPLATES[p.tpl].label} \u00b7 ${D.people.length} people \u00b7 <b style="color:${toneCol(D.overall)}">${D.overall}% ready</b></div></div><div class="row-form">${p.id===S.cur?'<span class="pill q-mastery">Open</span>':`<button class="btn sm" data-act="open" data-id="${p.id}" type="button">Open</button>`}<button class="btn sm warn" data-act="delproj" data-id="${p.id}" type="button">${delArm===p.id?'Confirm':'Delete'}</button></div></div>`}).join('')||'<div class="empty">No projects yet.</div>'}</div>`}).join('');
   return `<h1>Clients & projects: ${S.clients.length} clients, ${S.projects.length} readiness programs.</h1><p class="sub">Each client has its own projects, and each project keeps separate outcomes, skills, knowledge sources, lessons, assessments and remediation. Switch between them from the header.</p>
   <div class="grid2e"><div class="card"><h2>Add a client</h2><form class="row-form" id="clientForm"><input type="text" id="cName" placeholder="Client name" required style="flex:1 1 220px"><button class="btn pri" type="submit">Add client</button></form></div>
   <div class="card"><h2>Add a project</h2><form class="stackf" id="projForm"><div class="row-form"><select id="pClient" aria-label="Client">${S.clients.map(c=>`<option value="${c.id}" ${c.id===P().clientId?'selected':''}>${ESC(c.name)}</option>`).join('')}</select><select id="pTpl" aria-label="Starting template">${Object.entries(TEMPLATES).map(([k,t])=>`<option value="${k}">${t.label} template</option>`).join('')}</select></div><input type="text" id="pName" placeholder="Project name, e.g. Q2 recertification" required><div><button class="btn pri" type="submit">Create and open</button></div></form></div></div>
@@ -613,9 +655,99 @@ function pSecurity(){
   <p style="margin:0"><label><input type="checkbox" id="mobChk" ${S.mobile?'checked':''}> Allow iOS and Android app access</label></p></div>
   <div class="card"><h2>Deployment impact level</h2><p class="hint">Choose the hosting environment that matches your data classification.</p><div class="badges">${['IL2','IL4','IL5','IL6'].map(l=>`<button type="button" class="badge ${S.il===l?'on':''}" data-act="il" data-l="${l}">${l}</button>`).join('')}</div>
   <p class="note">${{IL2:'Public and non-critical mission information.',IL4:'Controlled Unclassified Information (CUI).',IL5:'Higher-sensitivity CUI and National Security Systems.',IL6:'Classified information up to SECRET.'}[S.il]}</p></div></div>
-  <div class="card mt"><h2>Role-based access</h2><div class="scroll"><table class="matrix"><thead><tr><th>Permission</th><th>Admin</th><th>Unit leader</th><th>Learner</th></tr></thead><tbody>${perms.map(p=>`<tr><td>${p[0]}</td>${p.slice(1).map(v=>`<td>${v?'<span class="ok">✓</span>':'<span class="no">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="card mt"><h2>Role-based access</h2><div class="scroll"><table class="matrix"><thead><tr><th>Permission</th><th>Admin</th><th>Unit leader</th><th>Learner</th></tr></thead><tbody>${perms.map(p=>`<tr><td>${p[0]}</td>${p.slice(1).map(v=>`<td>${v?'<span class="ok">\u2713</span>':'<span class="no">\u2014</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   <p class="note">Settings here are a demonstration and do not configure a real identity provider. Data is stored only in this browser.</p></div>`;
 }
+
+
+function welcomeBanner(){return S.toured?'':`<div class="welcome"><div><b>New to Muster?</b> <span class="hint" style="margin:0">A 2-minute guided tour shows you where everything is.</span></div><div class="row-form"><button class="btn sm" type="button" data-act="dismisswelcome">Not now</button><button class="btn sm pri" type="button" data-act="tour">Start the tour</button></div></div>`}
+const GLOSS=[['Readiness','The share of required skills where a person meets the target proficiency for their role. Unit and overall readiness add these up.'],
+ ['Target level (1\u20135)','How good a role needs to be at a skill: 1 Aware, 2 Basic, 3 Proficient, 4 Advanced, 5 Expert. Each maps to a proficiency score from 40 to 90.'],
+ ['Mastery','Knows the material and is confident. No action needed.'],['Doubt','Knows the material but hesitates. Fix with practice and coaching.'],
+ ['Misinformed','Confident but wrong. The riskiest gap: correct the misconception first.'],['Uninformed','Doesn\u2019t know and knows it. Fix with training.'],
+ ['Outcome','A result the mission depends on, such as zero safety incidents. Outcomes are linked to the skills that drive them.'],
+ ['Knowledge graph','The map of domains, skills, outcomes, roles and the content that teaches each skill.'],
+ ['Remediation','A targeted fix assigned to a unit for one skill: a training module, a corrective lesson or coaching reps.']];
+const FAQ=[['Where do I start?','Pick a client and project in the header, then follow the Readiness Engine steps 1 to 6 in the left menu. The Readiness page always shows the current result.'],
+ ['How do I add my own organization?','As an Admin, open Clients & projects. Add a client, then create a project from the closest industry template and edit its outcomes, roles and skills.'],
+ ['Why does the score change when I complete a remediation?','Completing a fix re-measures that unit on that skill, so the readiness board, analytics and engine update straight away.'],
+ ['What does View as do?','It switches between Admin, Unit leader and Learner so you can see what each person sees. Learners only get their own readiness, courses, tasklist and check.'],
+ ['Where is my data saved?','In this browser only. Use Reset demo in the header to go back to the sample data. Clearing your browser data also clears it.'],
+ ['Is the quiz written by AI?','No. Each key fact you enter becomes one question, and the other facts\u2019 answers become the wrong choices.']];
+function pHelp(D){
+  const L=S.role==='learner';
+  const steps=L?[['Check your readiness','My readiness shows every skill your role needs and where you stand.','dashboard'],['Take a course','Short lessons with a quiz. Rate how sure you are on every answer.','courses'],['Work your tasklist','Hands-on tasks your leader signs off when you have shown the skill.','tasks'],['Take the readiness check','Five questions that update your scores straight away.','measure']]
+   :[['Pick a client and project','Use the Client and Project pickers in the header. Admins add new ones under Clients & projects.','workspace'],['Define outcomes and roles','Say what the mission must achieve, and which skills each role needs at what level.','define'],['Capture knowledge','Import existing files or record a guided expert interview, tagged to skills.','knowledge'],['Check the knowledge graph','Find skills that have no training content yet.','graph'],['Create content','Turn material into short lessons with a quiz built from key facts.','content'],['Assess people','See each unit\u2019s roster and run the confidence-rated readiness check.','measure'],['Remediate gaps','Assign the fix that matches why each gap exists, then mark it complete.','intervene'],['Watch the results','Readiness, Analytics and Tasklists show progress across the program.','analytics']];
+  return `<h1>Help & tour</h1><p class="sub">Everything you need to find your way around Muster, as ${L?'a learner':S.role==='admin'?'an administrator':'a unit leader'}.</p>
+  <div class="help-hero"><div class="card" style="margin:0"><h2>Getting started</h2><p class="hint">${L?'Four things to do as a learner.':'Follow these in order the first time; after that, jump to whatever you need.'}</p><ol class="gs">${steps.map(([t,d,pg])=>`<li><div><b>${t}</b><span>${d}</span></div><a class="btn sm" href="#${pg}">Open</a></li>`).join('')}</ol></div>
+  <div class="tourcard"><h2>Take the guided tour</h2><p>A step-by-step walk through the screens ${L?'a learner uses':'in the order you use them'}. It takes about two minutes, and you can leave at any time with Skip or Esc.</p><button class="btn pri" type="button" data-act="tour">Start the tour</button><p style="font-size:13px">You can restart it any time from <b>? Help</b> in the header.</p></div></div>
+  <div class="card"><h2>Key terms</h2><div class="gloss">${GLOSS.map(([t,d])=>`<div><b>${t}</b><p>${d}</p></div>`).join('')}</div></div>
+  <div class="card"><h2>Common questions</h2>${FAQ.map(([q,a])=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
+}
+
+/* ---------- guided tour ---------- */
+const TOUR_ADMIN=[
+ [null,null,'Welcome to Muster','Muster shows how ready your people are for their mission, finds the gaps and helps you close them. This tour takes about two minutes.'],
+ [null,'#cliSel','Pick a client and project','Each client can have several readiness projects. Everything you see belongs to the project chosen here.'],
+ [null,'#roleSel','See what others see','Switch between Admin, Unit leader and Learner to preview each person\u2019s view.'],
+ [null,'#nav','Find your way','The menu follows the Readiness Engine: six steps from defining outcomes to fixing gaps, then insights and admin.'],
+ ['dashboard','.kpi.hero','Your headline number','The share of required skills where people meet their target. The headline above it names the biggest gap.'],
+ ['dashboard','.heat','The readiness board','Every unit against every skill. Red cells are below 55% ready. Click one to plan a fix.'],
+ ['dashboard','#quadFig','Why the gaps exist','Each dot is a person on a skill, by knowledge and confidence. Red dots are people who are sure but wrong.'],
+ ['engine','.pipe','The Readiness Engine','The six steps at a glance, with live counts. Click any step to open it.'],
+ ['define','#outForm','Step 1: outcomes and roles','Say what the mission must achieve and link it to skills. Below, set each role\u2019s required skills and levels.'],
+ ['knowledge','#ivForm','Step 2: capture knowledge','Import files or interview an expert with five guided prompts. Interviews can become lesson drafts.'],
+ ['graph','#mapFig','Step 3: the knowledge graph','Roles link to the skills they need, coloured by readiness. The table below flags skills with no content.'],
+ ['content','[data-act=newl]','Step 4: create content','Write short lessons and generate a quiz from key facts. Publish to make them available to learners.'],
+ ['measure','#unitSel','Step 5: assess','Pick a unit to see each person\u2019s skills. Further down, try the readiness check yourself.'],
+ ['intervene','.board','Step 6: remediate','Assign the fix each gap needs, move it through the board, and mark it complete to re-score the unit.'],
+ ['analytics','.kpis','Analytics','Cohort numbers, most-missed questions, instructor comparison and at-risk learners with a one-click fix.'],
+ [null,'#helpBtn','You\u2019re ready','Open Help any time for the getting-started steps, key terms and this tour.']];
+const TOUR_LEARNER=[
+ [null,null,'Welcome to Muster','This short tour shows you where to see your readiness and what to do next.'],
+ ['dashboard','.kpi.hero','Your readiness','The share of your role\u2019s required skills where you meet the target.'],
+ ['dashboard','table','Your skill profile','Knowledge, confidence and proficiency for every skill, and whether you are ready.'],
+ [null,'#nav','Your menu','Courses, your tasklist and the readiness check are all here.'],
+ ['courses','main .card','My courses','Short lessons for your role. Each ends with a quiz where you rate how sure you are.'],
+ ['tasks','main .card','My tasklist','Hands-on tasks your leader signs off once you have shown the skill.'],
+ ['measure','main .card','Readiness check','Five questions that update your scores straight away.'],
+ [null,'#helpBtn','You\u2019re ready','Open Help any time to see this tour again.']];
+const tourEl=document.getElementById('tour'),spot=tourEl.querySelector('.spot'),tcard=tourEl.querySelector('.tcard');
+let tour=null;
+const tourSteps=()=>(S.role==='learner'?TOUR_LEARNER:TOUR_ADMIN).filter(s=>!s[0]||allowed().includes(s[0]));
+function startTour(){quizRun=null;tour={i:0,steps:tourSteps()};tourEl.hidden=false;showStep()}
+function endTour(){tour=null;tourEl.hidden=true;S.toured=true;save();render()}
+function showStep(){
+  const st=tour.steps[tour.i];const [pg,sel,title,text]=st;
+  if(pg&&page!==pg){location.hash=pg;setTimeout(showStep,80);return}
+  document.getElementById('tourStep').textContent=`Step ${tour.i+1} of ${tour.steps.length}`;
+  document.getElementById('tourBar').style.width=((tour.i+1)/tour.steps.length*100)+'%';
+  document.getElementById('tourTitle').textContent=title;document.getElementById('tourText').textContent=text;
+  document.getElementById('tourBack').disabled=tour.i===0;
+  document.getElementById('tourNext').textContent=tour.i===tour.steps.length-1?'Finish':'Next';
+  const el=sel&&document.querySelector(sel);
+  if(el&&el.closest('main'))el.scrollIntoView({block:'center',behavior:'instant'});
+  placeTour(el);document.getElementById('tourNext').focus();
+}
+function placeTour(el){
+  if(!tour)return;
+  const cw=tcard.offsetWidth,ch=tcard.offsetHeight,vw=innerWidth,vh=innerHeight;
+  if(!el){spot.className='spot none';spot.removeAttribute('style');tcard.style.left=Math.max(16,(vw-cw)/2)+'px';tcard.style.top=Math.max(16,(vh-ch)/2.4)+'px';return}
+  const r=el.getBoundingClientRect();const pad=6;
+  const top=Math.max(4,r.top-pad),left=Math.max(4,r.left-pad),w=Math.min(vw-8,r.width+pad*2),h=Math.min(vh-8,r.height+pad*2);
+  spot.className='spot';Object.assign(spot.style,{top:top+'px',left:left+'px',width:w+'px',height:h+'px'});
+  let y=top+h+12;if(y+ch>vh-12)y=top-ch-12;if(y<12)y=Math.min(vh-ch-12,Math.max(12,top+12));
+  let x=Math.min(Math.max(12,left),vw-cw-12);
+  if(vw>760&&h>vh*.55){x=left+w+12<=vw-cw-12?left+w+12:Math.max(12,left-cw-12);y=Math.min(Math.max(12,top),vh-ch-12)}
+  tcard.style.left=x+'px';tcard.style.top=y+'px';
+}
+document.getElementById('tourNext').addEventListener('click',()=>{if(tour.i>=tour.steps.length-1)return endTour();tour.i++;showStep()});
+document.getElementById('tourBack').addEventListener('click',()=>{if(tour.i>0){tour.i--;showStep()}});
+document.getElementById('tourSkip').addEventListener('click',endTour);
+document.getElementById('helpBtn').addEventListener('click',()=>{if(page==='help')startTour();else location.hash='help'});
+document.addEventListener('keydown',e=>{if(!tour)return;if(e.key==='Escape')endTour();if(e.key==='ArrowRight')document.getElementById('tourNext').click();if(e.key==='ArrowLeft')document.getElementById('tourBack').click()});
+const reTour=()=>{if(tour){const s=tour.steps[tour.i];placeTour(s[1]&&document.querySelector(s[1]))}};
+window.addEventListener('resize',reTour);
 
 /* ---------- render & events ---------- */
 const main=document.getElementById('main'),nav=document.getElementById('nav');
@@ -628,7 +760,7 @@ function render(){
   prjSel.innerHTML=S.projects.filter(p=>p.clientId===pr.clientId).map(p=>`<option value="${p.id}">${ESC(p.name)}</option>`).join('');prjSel.value=pr.id;
   document.getElementById('roleSel').value=S.role;
   const D=compute();nav.innerHTML=navHTML();
-  const fn={dashboard:pDashboard,engine:pEngine,define:pDefine,knowledge:pKnowledge,graph:pGraph,content:pContent,measure:pMeasure,intervene:pIntervene,analytics:pAnalytics,tasks:pTasks,courses:pCourses,workspace:pWorkspace,security:pSecurity}[page];
+  const fn={dashboard:pDashboard,engine:pEngine,define:pDefine,knowledge:pKnowledge,graph:pGraph,content:pContent,measure:pMeasure,intervene:pIntervene,analytics:pAnalytics,tasks:pTasks,courses:pCourses,workspace:pWorkspace,security:pSecurity,help:pHelp}[page];
   main.innerHTML=fn(D);
   if(page==='dashboard'&&S.role!=='learner')drawQuad(D);
   if(page==='graph')drawMap(D);
@@ -658,7 +790,7 @@ const val=id=>(document.getElementById(id)||{}).value||'';
 const checked=name=>[...main.querySelectorAll(`input[name="${name}"]:checked`)].map(i=>i.value);
 main.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;const pr=P();
   if(id==='skillForm'){const name=val('newSkill').trim();if(!name)return;const dom=val('newDom').trim()||'General';editTpl(c=>{c.skills.push({id:uid('s'),name,dom})})}
-  if(id==='outForm'){const name=val('outName').trim();if(!name)return;pr.outcomes.push({id:uid('o'),name,metric:val('outMetric').trim()||'—',skills:checked('outSkill')});save();render()}
+  if(id==='outForm'){const name=val('outName').trim();if(!name)return;pr.outcomes.push({id:uid('o'),name,metric:val('outMetric').trim()||'\u2014',skills:checked('outSkill')});save();render()}
   if(id==='ivForm'){const ex=val('ivExpert').trim();if(!ex)return;const sk=val('ivSkill');const notes=IV_PROMPTS.map((q,i)=>({q,a:val('ivA'+i).trim()})).filter(x=>x.a);
     pr.assets.push({id:uid('a'),name:`Interview: ${skillName(tpl(),sk)}`,kind:'SME interview',size:0,skills:[sk],added:today(),expert:ex,notes});save();render()}
   if(id==='lessonForm'){const L=pr.lessons.find(l=>l.id===editLesson);if(!L)return;
@@ -667,7 +799,8 @@ main.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;const
   if(id==='clientForm'){const n=val('cName').trim();if(!n)return;const c={id:uid('c'),name:n};S.clients.push(c);save();render()}
   if(id==='projForm'){const n=val('pName').trim();if(!n)return;const p=seedProject(uid('p'),val('pClient'),n,val('pTpl'));S.projects.push(p);switchProject(p.id)}
 });
-main.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;const pr=P();const D=compute();
+main.addEventListener('scroll',()=>reTour());
+main.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='tour')return startTour();if(a==='dismisswelcome'){S.toured=true;save();render();return}const pr=P();const D=compute();
   if(a==='lvl')editTpl(c=>{c.roles.find(r=>r.id===b.dataset.r).req[b.dataset.s]=+b.dataset.l});
   if(a==='unreq')editTpl(c=>{delete c.roles.find(r=>r.id===b.dataset.r).req[b.dataset.s]});
   if(a==='req'){const v=val('add-'+b.dataset.r);editTpl(c=>{c.roles.find(r=>r.id===b.dataset.r).req[v]=3})}
@@ -711,3 +844,6 @@ main.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)r
 route();
 }
 </script>
+
+</body>
+</html>
