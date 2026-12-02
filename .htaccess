@@ -1,3 +1,11 @@
+# Muster v2 (PHP + SQLite)
+DirectoryIndex index.php
 AddDefaultCharset UTF-8
-AddCharset UTF-8 .html .css .js
-DirectoryIndex index.html
+Options -Indexes
+
+# Never serve data, databases, keys or Git internals
+RedirectMatch 404 /(data|muster-data)(/|$)
+RedirectMatch 404 /\.git
+<FilesMatch "\.(db|sqlite|sqlite3|bin|log|md)$|^\.(app-key|user\.ini)$">
+  Require all denied
+</FilesMatch>
