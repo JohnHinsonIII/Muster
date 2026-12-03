@@ -3,7 +3,7 @@
 A multi-client workforce readiness platform built around a six-step Readiness Engine:
 **define outcomes → capture knowledge → build the knowledge graph → create content → assess learners → remediate gaps.**
 
-Version 2.3 is a **PHP application with an SQLite database**, adding user accounts and roles, document upload and sharing, and e-mail notifications. It is still a single file: `index.php`.
+Version 2.4 is a **PHP application with an SQLite database**, adding user accounts and roles, document upload and sharing, and e-mail notifications. It is still a single file: `index.php`.
 
 ![Muster dashboard](screenshot.png)
 
@@ -15,6 +15,7 @@ Version 2.3 is a **PHP application with an SQLite database**, adding user accoun
 - **Notifications** – a bell with in-app notices, plus e-mail for: documents shared with you, new project documents, comments on your documents, lessons published, remediation assigned or completed, invitations, role or project changes, and password resets. Each person can turn e-mail notices off under **My account**.
 - **Email & notices** (admin) – SMTP (SSL/TLS or STARTTLS, AUTH LOGIN) or PHP `mail()`, encrypted saved password, test e-mail, and a log of every message sent or failed.
 - **Appearance** – Light mode by default, with Dark and Match-system modes and six color palettes (Classic, Ocean, Forest, Plum, Sunrise, Slate). Pick from the user menu or **My account**; each person's choice is saved to their account and follows them to any device.
+- **Sample clients on demand** – admins can add any ready-made sample client from **Clients & projects → Sample clients**, including the new **Maximus Federal – Business Development & Growth** client with three proposal-lifecycle projects: **Capture Management**, **Proposal Development** and **Post-Submission & Growth**.
 - **Shared data** – outcomes, roles, lessons, remediation and sign-offs are saved on the server, so everyone on a project sees the same plan. Each person's quiz answers and lesson completions are their own. Concurrent edits are detected (version check) instead of silently overwritten.
 
 ## Readiness features (from v1)
@@ -44,6 +45,8 @@ then open http://127.0.0.1:8000/.
 
 ## Sample training packet
 `samples/Federal Benefits Services Agency - Training Packet/` holds 27 ready-to-load training files for the three federal example projects (DevSecOps, IT Help Desk, Customer Service Call Center), covering every file type Muster accepts: PDF, PowerPoint, Word, Excel, CSV, text, Markdown, PNG, MP4, MP3 and ZIP. Start with `00 Packet guide - start here.pdf`; `manifest.csv` lists the Muster skills to tag each file with. The folder is blocked from web access by `.htaccess`, so deploying the repo does not publish it.
+
+`samples/Maximus Federal - Proposal Lifecycle Training Packet/` holds 25 training files for the Business Development & Growth projects (capture, proposal development, orals, debriefs and growth), again covering every file type. They are generic training samples, not official Maximus policy.
 
 ## Previous version
 The browser-only demo (localStorage, no server) is kept at `legacy/muster-static.html`.
