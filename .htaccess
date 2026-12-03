@@ -6,7 +6,7 @@ Options -Indexes
 # Never serve data, databases, keys or Git internals
 RedirectMatch 404 /(data|muster-data)(/|$)
 RedirectMatch 404 /\.git
-RedirectMatch 404 /(samples|tools)(/|$)
+RedirectMatch 404 /(samples|tools|docs)(/|$)
 <FilesMatch "\.(db|sqlite|sqlite3|bin|log|md|py)$|^\.(app-key|user\.ini)$|^(muster-)?secrets\.php$">
   Require all denied
 </FilesMatch>

@@ -58,6 +58,9 @@ php -S 127.0.0.1:8000
 ```
 then open http://127.0.0.1:8000/.
 
+## Training guide
+`docs/Training Guide/` holds the complete **Muster Training Guide** (v2.7) as Word and PDF, organized for administrators, unit leaders and learners, with screenshots of every page. Like `samples/`, the folder is blocked from web access by `.htaccess`.
+
 ## Previous version
 The browser-only demo (localStorage, no server) is kept at `legacy/muster-static.html`.
 
