@@ -3,7 +3,7 @@
 A multi-client workforce readiness platform built around a six-step Readiness Engine:
 **define outcomes → capture knowledge → build the knowledge graph → create content → assess learners → remediate gaps.**
 
-Version 2.2 is a **PHP application with an SQLite database**, adding user accounts and roles, document upload and sharing, and e-mail notifications. It is still a single file: `index.php`.
+Version 2.3 is a **PHP application with an SQLite database**, adding user accounts and roles, document upload and sharing, and e-mail notifications. It is still a single file: `index.php`.
 
 ![Muster dashboard](screenshot.png)
 
@@ -14,6 +14,7 @@ Version 2.2 is a **PHP application with an SQLite database**, adding user accoun
 - **Sharing** – share a document with people in Muster (view or edit), or create a **secure link** with an expiry date, optional password and download limit, and e-mail it to anyone. Links can be switched off; downloads are counted and the owner is notified.
 - **Notifications** – a bell with in-app notices, plus e-mail for: documents shared with you, new project documents, comments on your documents, lessons published, remediation assigned or completed, invitations, role or project changes, and password resets. Each person can turn e-mail notices off under **My account**.
 - **Email & notices** (admin) – SMTP (SSL/TLS or STARTTLS, AUTH LOGIN) or PHP `mail()`, encrypted saved password, test e-mail, and a log of every message sent or failed.
+- **Appearance** – Light mode by default, with Dark and Match-system modes and six color palettes (Classic, Ocean, Forest, Plum, Sunrise, Slate). Pick from the user menu or **My account**; each person's choice is saved to their account and follows them to any device.
 - **Shared data** – outcomes, roles, lessons, remediation and sign-offs are saved on the server, so everyone on a project sees the same plan. Each person's quiz answers and lesson completions are their own. Concurrent edits are detected (version check) instead of silently overwritten.
 
 ## Readiness features (from v1)
