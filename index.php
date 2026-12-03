@@ -1,7 +1,7 @@
 <?php
 /**
  * ═══════════════════════════════════════════════════════════════════
- *  Muster — Human Readiness Platform  v2.4 (PHP + SQLite)
+ *  Muster — Human Readiness Platform  v2.6 (PHP + SQLite)
  *  Multi-client readiness programs, document sharing, e-mail notices,
  *  and user role management in ONE file.
  *  Developed by John H. Hinson III, PhD · NexaBridge AI
@@ -33,7 +33,7 @@ if (PHP_VERSION_ID < 80100 || !extension_loaded('pdo_sqlite')) {
 }
 
 const APP_NAME = 'Muster';
-const APP_VERSION = '2.4';
+const APP_VERSION = '2.6';
 const ROLES = ['admin' => 'Admin', 'leader' => 'Unit leader', 'learner' => 'Learner'];
 const BLOCKED_EXT = ['php','php3','php4','php5','php7','php8','phtml','phar','pht','phps','cgi','pl','py','rb','sh','bash','exe','dll','com','bat','cmd','msi','vbs','vbe','js','jse','mjs','wsf','wsh','ps1','psm1','scr','jar','htaccess','htpasswd','asp','aspx','jsp','shtml','svg','html','htm','xhtml','hta'];
 const INLINE_MIME = ['application/pdf','image/png','image/jpeg','image/gif','image/webp','text/plain','video/mp4','audio/mpeg'];
@@ -676,10 +676,14 @@ function api(string $action): never {
             ok(['tempPassword' => $temp]);
         case 'clientSave':
             requireAdmin(); $name = cleanStr($body['name'] ?? '', 120); if ($name === '') fail('Enter a client name.');
+            $id = cleanStr($body['id'] ?? '', 40);
+            if ($id !== '') {
+                $s = $d->prepare('SELECT name FROM clients WHERE id=?'); $s->execute([$id]); $old = $s->fetchColumn(); if ($old === false) fail('Client not found.', 404);
+                $d->prepare('UPDATE clients SET name=? WHERE id=?')->execute([$name, $id]); audit('CLIENT_RENAMED', "$old → $name"); ok(['id' => $id]);
+            }
             $id = newId('c'); $d->prepare('INSERT INTO clients(id,name,created_at) VALUES(?,?,?)')->execute([$id, $name, now()]); audit('CLIENT_CREATED', $name); ok(['id' => $id]);
         case 'clientDelete':
             requireAdmin(); $id = cleanStr($body['id'] ?? '', 40);
-            if ((int)$d->query('SELECT COUNT(*) FROM projects WHERE client_id<>' . $d->quote($id))->fetchColumn() === 0) fail('Keep at least one project in another client.');
             $keys = $d->prepare('SELECT v.storage FROM doc_versions v JOIN docs dd ON dd.id=v.doc_id JOIN projects p ON p.id=dd.project_id WHERE p.client_id=?'); $keys->execute([$id]);
             foreach ($keys->fetchAll(PDO::FETCH_COLUMN) as $k) @unlink(storePath($k));
             $s = $d->prepare('SELECT name FROM clients WHERE id=?'); $s->execute([$id]); $n = (string)$s->fetchColumn();
@@ -695,9 +699,17 @@ function api(string $action): never {
             unset($l);
             $d->prepare('UPDATE projects SET state=? WHERE id=?')->execute([json_encode($st, JSON_UNESCAPED_UNICODE), $id]);
             $d->commit(); audit('PROJECT_CREATED', $name); ok(['id' => $id]);
+        case 'projectUpdate':
+            requireAdmin(); $p = loadProject($body['id'] ?? ''); $sets = []; $vals = []; $log = [];
+            if (isset($body['name'])) { $n = cleanStr($body['name'], 120); if ($n === '') fail('Enter a project name.'); if ($n !== $p['name']) { $sets[] = 'name=?'; $vals[] = $n; $log[] = "renamed to $n"; } }
+            if (isset($body['clientId']) && $body['clientId'] !== $p['client_id']) {
+                $cid = cleanStr($body['clientId'], 40); $s = $d->prepare('SELECT name FROM clients WHERE id=?'); $s->execute([$cid]); $cn = $s->fetchColumn(); if ($cn === false) fail('Choose a client.');
+                $sets[] = 'client_id=?'; $vals[] = $cid; $log[] = "moved to $cn";
+            }
+            if ($sets) { $vals[] = now(); $vals[] = $p['id']; $d->prepare('UPDATE projects SET ' . implode(',', $sets) . ', updated_at=? WHERE id=?')->execute($vals); audit('PROJECT_UPDATED', $p['name'] . ': ' . implode(', ', $log)); }
+            ok();
         case 'projectDelete':
             requireAdmin(); $p = loadProject($body['id'] ?? '');
-            if ((int)$d->query('SELECT COUNT(*) FROM projects')->fetchColumn() <= 1) fail('Keep at least one project.');
             $keys = $d->prepare('SELECT v.storage FROM doc_versions v JOIN docs dd ON dd.id=v.doc_id WHERE dd.project_id=?'); $keys->execute([$p['id']]);
             foreach ($keys->fetchAll(PDO::FETCH_COLUMN) as $k) @unlink(storePath($k));
             $d->prepare('DELETE FROM projects WHERE id=?')->execute([$p['id']]); audit('PROJECT_DELETED', $p['name']); ok();
@@ -1120,6 +1132,12 @@ a.btn{color:var(--ink)}a.btn.pri{color:var(--on-pri)}
 .tp-big .swb{padding:4px 14px 4px 4px}
 .tp-big .seg button{padding:9px 8px;font-size:13.5px}
 .menu .sw{gap:6px;flex-wrap:nowrap}
+/* clients & projects management (v2.6) */
+.clients{grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr))!important;align-items:start}
+.clients .proj{gap:12px}
+.clients .proj>div:first-child{flex:1 1 auto;min-width:0}
+.clients .proj b{overflow-wrap:anywhere}
+@media(max-width:560px){.clients .proj{grid-template-columns:minmax(0,1fr)}.clients .proj .row-form{flex-wrap:wrap!important}}
 </style></head><body>
 <div id="auth" hidden></div>
 <div class="app" hidden>
@@ -1152,6 +1170,7 @@ const FIRST=['Ava','Marcus','Jada','Ethan','Priya','Luis','Kendra','Omar','Grace
 const LAST=['Reyes','Okafor','Bennett','Nguyen','Patel','Carter','Brooks','Haddad','Kim','Wallace','Moreno','Price','Diaz','Foster','Hughes','Ortiz','Sullivan','Banks','Coleman','Rivera'];
 
 const TEMPLATES={
+ blank:{label:'Blank project',mission:'',units:[],instructors:[],owner:'Program owner',skills:[],roles:[],outcomes:[],assets:[],lesson:null,quiz:[]},
  defense:{label:'Defense',mission:'Combined-arms live-fire certification',units:['Alpha Co','Bravo Co','Charlie Co','HHC'],instructors:['SSG D. Morales','SFC K. Grant','SSG L. Whitfield','MSG R. Chen'],owner:'Training NCO',
   skills:[['tccc','Combat casualty care','Medical'],['medevac','9-line MEDEVAC','Medical'],['landnav','Land navigation','Movement'],['comms','Radio procedures','Comms'],['pmcs','Vehicle PMCS','Maintenance'],['weapons','Weapons qualification','Lethality'],['salute','SALUTE spot reports','Comms'],['cbrn','CBRN defense','Survivability']],
   roles:[['sl','Squad leader',{landnav:4,comms:4,salute:4,medevac:4,tccc:3,weapons:4}],['rif','Rifleman',{weapons:4,tccc:3,salute:3,landnav:3,cbrn:3}],['med','Combat medic',{tccc:5,medevac:5,comms:3,cbrn:3}],['crew','Vehicle crewman',{pmcs:4,comms:3,weapons:3,cbrn:3}]],
@@ -1286,9 +1305,9 @@ function seedProject(id,clientId,name,tk){
   const T=TEMPLATES[tk];
   const assets=T.assets.map((a,i)=>({id:'a'+i,name:a[0],kind:a[1],size:a[2],skills:a[3],added:'Nov 18',notes:''}));
   const L=T.lesson;
-  return {id,clientId,name,tpl:tk,custom:null,ivs:[],quiz:{},signoffs:{},done:{},
+  return {id,clientId,name,tpl:tk,custom:tk==='blank'?{skills:[],roles:[],units:[],mission:''}:null,ivs:[],quiz:{},signoffs:{},done:{},
     outcomes:T.outcomes.map((o,i)=>({id:'o'+i,name:o[0],metric:o[1],skills:o[2]})),assets,
-    lessons:[{id:'l0',title:L.title,skill:L.skill,assets:assets.filter(a=>a.skills.includes(L.skill)).map(a=>a.id),body:L.body,facts:L.facts,quiz:genQuiz(L.facts,id),published:true,completions:9+hash(id)%14}]};
+    lessons:L?[{id:'l0',title:L.title,skill:L.skill,assets:assets.filter(a=>a.skills.includes(L.skill)).map(a=>a.id),body:L.body,facts:L.facts,quiz:genQuiz(L.facts,id),published:true,completions:9+hash(id)%14}]:[]};
 }
 const fedProjects=()=>[];
 let S={me:null,clients:[],projects:[],shared:[],cur:null,role:'learner',unit:null,toured:true,sso:'Okta',il:'IL4',mfa:true,mobile:true,settings:{},unread:0};
@@ -1310,10 +1329,10 @@ const P=()=>S.projects.find(p=>p.id===S.cur)||S.projects[0];
 let quizRun=null,editLesson=null,openLesson=null;
 
 function tpl(pr=P()){
-  const T=TEMPLATES[pr.tpl];const c=pr.custom;
-  return {...T,skills:(c&&c.skills)||T.skills.map(([id,name,dom])=>({id,name,dom})),roles:(c&&c.roles)||T.roles.map(([id,name,req])=>({id,name,req:{...req}}))};
+  const T=TEMPLATES[pr.tpl]||TEMPLATES.blank;const c=pr.custom;
+  return {...T,units:(c&&Array.isArray(c.units))?c.units:T.units,mission:(c&&typeof c.mission==='string')?c.mission:T.mission,skills:(c&&c.skills)||T.skills.map(([id,name,dom])=>({id,name,dom})),roles:(c&&c.roles)||T.roles.map(([id,name,req])=>({id,name,req:{...req}}))};
 }
-function editTpl(fn){const t=tpl();const c={skills:t.skills.map(s=>({...s})),roles:t.roles.map(r=>({...r,req:{...r.req}}))};fn(c);P().custom=c;save();render()}
+function editTpl(fn){const t=tpl();const c={skills:t.skills.map(s=>({...s})),roles:t.roles.map(r=>({...r,req:{...r.req}})),units:[...t.units],mission:t.mission||''};fn(c);P().custom=c;save();render()}
 const skillName=(t,sid)=>(t.skills.find(s=>s.id===sid)||{name:sid}).name;
 
 function quad(k,c){return k>=60?(c>=60?'mastery':'doubt'):(c>=60?'mis':'un')}
@@ -1330,7 +1349,7 @@ function compute(pr=P()){
   t.units.forEach((u,ui)=>t.roles.forEach((r,ri)=>{
     const n=2+(hash(SEED+u+r.id)%2);
     for(let i=0;i<n;i++){
-      const isYou=ui===0&&ri===1&&i===0;
+      const isYou=ui===0&&ri===Math.min(1,t.roles.length-1)&&i===0;
       const pid=SEED+u+r.id+i;const h=hash(pid);
       const name=isYou?(S.me?S.me.name+' (you)':'You'):FIRST[h%FIRST.length]+' '+LAST[(h>>5)%LAST.length];
       const ability=(h%30)-12;const scores={};
@@ -1367,7 +1386,7 @@ function compute(pr=P()){
   }));
   gaps.sort((a,b)=>b.sev-a.sev);
   // simulated responses to the readiness check
-  const Q=checkQs(t);
+  const Q=t.quiz.length?checkQs(t):pr.lessons.filter(l=>l.published&&l.quiz.length&&t.skills.some(s=>s.id===l.skill)).filter((l,i,a)=>a.findIndex(x=>x.skill===l.skill)===i).slice(0,5).map(l=>({skill:l.skill,...l.quiz[0]}));
   const resp=[];
   people.forEach(p=>Q.forEach((q,qi)=>{
     const v=p.scores[q.skill];if(!v)return;
@@ -1422,7 +1441,7 @@ function pDashboard(D){
   const qc={mastery:0,doubt:0,mis:0,un:0};D.pairs.forEach(v=>qc[v.q]++);
   const open=D.pr.ivs.filter(i=>i.status!=='done').length;
   const title=worst?`${D.overall}% mission ready. ${worst.unit} on ${worst.skill.name} is the biggest gap.`:`${D.overall}% mission ready. No unit is below 80% on any skill.`;
-  return `${welcomeBanner()}<h1>${ESC(title)}</h1><p class="sub">${ESC(clientOf(D.pr).name)} \u00b7 ${ESC(D.pr.name)} \u00b7 ${ESC(D.t.mission)} \u00b7 ${D.people.length} people across ${D.t.units.length} units.</p>
+  return `${welcomeBanner()}<h1>${ESC(title)}</h1><p class="sub">${ESC(clientOf(D.pr).name)} \u00b7 ${ESC(D.pr.name)}${D.t.mission?' \u00b7 '+ESC(D.t.mission):''} \u00b7 ${D.people.length} people across ${D.t.units.length} units.</p>
   <div class="kpis"><div class="kpi hero"><b>${D.overall}%</b><span>Skills at target proficiency</span></div>
   <div class="kpi"><b>${Math.round(100*qc.mastery/Math.max(1,D.pairs.length))}%</b><span>Mastery: right and sure</span></div>
   <div class="kpi"><b style="color:var(--red)">${qc.mis}</b><span>Misinformed: sure but wrong</span></div>
@@ -1494,15 +1513,20 @@ function pDefine(D){
     const req=Object.entries(r.req);
     const rows=req.map(([sid,l])=>{const s=t.skills.find(x=>x.id===sid);if(!s)return'';return `<tr><td data-l="Skill">${ESC(s.name)} <span class="hint" style="margin:0">\u00b7 ${ESC(s.dom)}</span></td><td data-l="Target level"><span class="lvl">${[1,2,3,4,5].map(n=>`<button type="button" class="${n===l?'on':''}" data-act="lvl" data-r="${r.id}" data-s="${sid}" data-l="${n}" title="${LVL_NAME[n]} (proficiency ${TARGET[n]})">${n}</button>`).join('')}</span></td><td class="num" data-l="Target">${TARGET[l]}</td><td data-l=""><button class="btn sm" data-act="unreq" data-r="${r.id}" data-s="${sid}" type="button">Remove</button></td></tr>`}).join('');
     const avail=t.skills.filter(s=>!r.req[s.id]);
-    return `<div class="card"><div class="row-form" style="justify-content:space-between"><h2>${ESC(r.name)}</h2><span class="hint" style="margin:0">${req.length} required skills</span></div>
+    return `<div class="card"><div class="row-form" style="justify-content:space-between"><h2>${ESC(r.name)}</h2><span class="row-form"><span class="hint" style="margin:0">${req.length} required skills</span><button class="btn sm" data-act="delrole" data-r="${r.id}" type="button">${delArm===r.id?'Confirm remove':'Remove position'}</button></span></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Skill</th><th>Target level (1\u20135)</th><th class="num">Proficiency</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-    ${avail.length?`<div class="row-form" style="margin-top:10px"><select id="add-${r.id}" aria-label="Skill to add to ${ESC(r.name)}">${avail.map(s=>`<option value="${s.id}">${ESC(s.name)}</option>`).join('')}</select><button class="btn sm" data-act="req" data-r="${r.id}" type="button">Add requirement</button></div>`:''}</div>`}).join('');
+    ${!t.skills.length?'<p class="hint">Add skills to the skill library above, then attach them here.</p>':''}${avail.length?`<div class="row-form" style="margin-top:10px"><select id="add-${r.id}" aria-label="Skill to add to ${ESC(r.name)}">${avail.map(s=>`<option value="${s.id}">${ESC(s.name)}</option>`).join('')}</select><button class="btn sm" data-act="req" data-r="${r.id}" type="button">Add requirement</button></div>`:''}</div>`}).join('');
   return `<h1>Define what ready means for ${ESC(pr.name)}.</h1><p class="sub">Start with the performance outcomes the mission depends on, then map each duty position to the skills and proficiency levels those outcomes need.</p>
+  <div class="grid2e"><div class="card"><h2>Program basics</h2><p class="hint">The mission this readiness program supports.</p><form class="row-form" id="missionForm"><input type="text" id="mission" value="${ESC(t.mission||'')}" placeholder="Mission, e.g. Certify every crew for storm season" style="flex:1 1 260px" maxlength="160"><button class="btn pri" type="submit">Save</button></form></div>
+  <div class="card"><h2>Teams</h2><p class="hint">${t.units.length} teams. Readiness is reported for each team (units, sites, shifts or companies).</p>
+  <div class="chips" style="margin-bottom:12px">${t.units.map((u,i)=>`<span class="chip x">${ESC(u)} <button type="button" data-act="delunit" data-i="${i}" aria-label="Remove ${ESC(u)}">\u00d7</button></span>`).join('')||'<span class="chip warn">No teams yet</span>'}</div>
+  <form class="row-form" id="unitForm"><input type="text" id="newUnit" placeholder="New team, e.g. Night shift" required style="flex:1 1 220px" maxlength="60"><button class="btn pri" type="submit">Add team</button></form></div></div>
   <div class="card"><h2>Performance outcomes</h2><p class="hint">The engine reports readiness against each outcome.</p>${pr.outcomes.length?`<div class="scroll"><table class="stack"><thead><tr><th>Outcome</th><th>How it\u2019s measured</th><th>Depends on</th><th></th></tr></thead><tbody>${outs}</tbody></table></div>`:'<div class="empty">No outcomes yet.</div>'}
   <form class="stackf mt" id="outForm"><div class="row-form"><input type="text" id="outName" placeholder="Outcome, e.g. Zero safety stand-downs" required style="flex:2 1 260px"><input type="text" id="outMetric" placeholder="Measure, e.g. 0 incidents" style="flex:1 1 180px"></div>${skillChecks(t,'outSkill')}<div><button class="btn pri" type="submit">Add outcome</button></div></form></div>
   <div class="card"><h2>Skill library</h2><p class="hint">${t.skills.length} skills. Add one and attach it to any role below.</p>
   <div class="chips" style="margin-bottom:12px">${t.skills.map(s=>`<span class="chip x">${ESC(s.name)} <button type="button" data-act="delskill" data-s="${s.id}" aria-label="Delete ${ESC(s.name)}">\u00d7</button></span>`).join('')}</div>
   <form class="row-form" id="skillForm"><input type="text" id="newSkill" placeholder="New skill, e.g. Night operations" required style="flex:1 1 220px"><input type="text" id="newDom" placeholder="Domain" style="flex:0 1 140px"><button class="btn pri" type="submit">Add skill</button></form></div>
+  <div class="card"><h2>Duty positions</h2><p class="hint">${t.roles.length} positions. Each position lists the skills it needs and the level required.</p><form class="row-form" id="roleForm"><input type="text" id="newRole" placeholder="New position, e.g. Shift supervisor" required style="flex:1 1 240px" maxlength="60"><button class="btn pri" type="submit">Add position</button></form></div>
   ${roleCards}<p class="note">Levels: ${[1,2,3,4,5].map(n=>`${n} ${LVL_NAME[n]} (${TARGET[n]})`).join(' \u00b7 ')}.</p>`;
 }
 
@@ -1689,13 +1713,13 @@ function pTasks(D){
   ${roles.map(r=>{const ps=D.people.filter(p=>p.unit===u&&p.role===r);const sk=Object.keys(r.req);return `<h3 class="mt">${ESC(r.name)}</h3><div class="scroll"><table class="tlist"><thead><tr><th>Task</th><th>Skill</th>${ps.map(p=>`<th style="text-align:center">${ESC(p.name.split(' ')[0])}</th>`).join('')}</tr></thead><tbody>${sk.map(s=>`<tr><td>${ESC(TASKS[s]||'Demonstrate '+skillName(D.t,s))}</td><td>${ESC(skillName(D.t,s))}</td>${ps.map(p=>`<td><input type="checkbox" data-sign="${ESC(p.id)}|${s}" ${taskState(pr,p,s)?'checked':''} aria-label="${ESC(p.name)}: ${ESC(TASKS[s]||s)}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`}).join('')}</div>`;
 }
 
-function pWorkspace(){
+function pWorkspaceV1(){
   const cards=S.clients.map(c=>{const ps=S.projects.filter(p=>p.clientId===c.id);
     return `<div class="card" style="margin:0"><div class="row-form" style="justify-content:space-between"><h2>${ESC(c.name)}</h2><button class="btn sm warn" data-act="delclient" data-id="${c.id}" type="button">${delArm===c.id?'Confirm delete':'Delete'}</button></div><p class="hint">${ps.length} project${ps.length===1?'':'s'}</p>
     ${ps.map(p=>{const D=compute(p);return `<div class="proj ${p.id===S.cur?'cur':''}"><div><b>${ESC(p.name)}</b><div class="hint" style="margin:0">${TEMPLATES[p.tpl].label} \u00b7 ${D.people.length} people \u00b7 <b style="color:${toneCol(D.overall)}">${D.overall}% ready</b></div></div><div class="row-form"><button class="btn sm" data-act="members" data-id="${p.id}" type="button">Members (${p.members.length})</button>${p.id===S.cur?'<span class="pill q-mastery">Open</span>':`<button class="btn sm" data-act="open" data-id="${p.id}" type="button">Open</button>`}<button class="btn sm warn" data-act="delproj" data-id="${p.id}" type="button">${delArm===p.id?'Confirm':'Delete'}</button></div></div>`}).join('')||'<div class="empty">No projects yet.</div>'}</div>`}).join('');
-  return `<h1>Clients & projects: ${S.clients.length} clients, ${S.projects.length} readiness programs.</h1><p class="sub">Each client has its own projects, and each project keeps separate outcomes, skills, documents, lessons, assessments and remediation. Use Members to choose who works on each project.</p>
-  <div class="grid2e"><div class="card"><h2>Add a client</h2><form class="row-form" id="clientForm"><input type="text" id="cName" placeholder="Client name" required style="flex:1 1 220px"><button class="btn pri" type="submit">Add client</button></form></div>
-  <div class="card"><h2>Add a project</h2><form class="stackf" id="projForm"><div class="row-form"><select id="pClient" aria-label="Client">${S.clients.map(c=>`<option value="${c.id}" ${P()&&c.id===P().clientId?'selected':''}>${ESC(c.name)}</option>`).join('')}</select><select id="pTpl" aria-label="Starting template">${Object.entries(TEMPLATES).map(([k,t])=>`<option value="${k}">${t.label} template</option>`).join('')}</select></div><input type="text" id="pName" placeholder="Project name, e.g. Q2 recertification" required><div><button class="btn pri" type="submit" ${S.clients.length?'':'disabled'}>Create and open</button>${S.clients.length?'':' <span class="hint">Add a client first.</span>'}</div></form></div></div>
+  return `<h1>Clients & projects: ${S.clients.length} client${S.clients.length===1?'':'s'}, ${S.projects.length} readiness program${S.projects.length===1?'':'s'}.</h1><p class="sub">Each client has its own projects, and each project keeps separate outcomes, skills, documents, lessons, assessments and remediation. Use Members to choose who works on each project.</p>
+  <div class="grid2e"><div class="card"><h2>Add a client</h2><form class="row-form" id="clientForm"><input type="text" id="cName" placeholder="Client name" required style="flex:1 1 200px"><input type="text" id="cProj" placeholder="First project (optional, starts blank)" style="flex:1 1 200px"><button class="btn pri" type="submit">Add client</button></form></div>
+  <div class="card"><h2>Add a project</h2><form class="stackf" id="projForm"><div class="row-form"><select id="pClient" aria-label="Client">${S.clients.map(c=>`<option value="${c.id}" ${P()&&c.id===P().clientId?'selected':''}>${ESC(c.name)}</option>`).join('')}</select><select id="pTpl" aria-label="Starting template">${Object.entries(TEMPLATES).map(([k,t])=>`<option value="${k}" ${k==='blank'?'selected':''}>${k==='blank'?'Blank project: start from scratch':t.label+' template'}</option>`).join('')}</select></div><input type="text" id="pName" placeholder="Project name, e.g. Q2 recertification" required><div><button class="btn pri" type="submit" ${S.clients.length?'':'disabled'}>Create and open</button>${S.clients.length?'':' <span class="hint">Add a client first.</span>'}</div></form></div></div>
   <div class="card mt"><h2>Sample clients</h2><p class="hint">Add a ready-made client with its projects, outcomes, sample records, lesson and readiness check. Matching training files are in the repository\u2019s samples folder.</p>
   ${SAMPLE_SETS.map(([cn,ps,d],i)=>{const has=S.clients.some(c=>c.name===cn);return `<div class="proj"><div><b>${ESC(cn)}</b><div class="hint" style="margin:0">${ESC(d)} \u00b7 ${ps.map(x=>ESC(x[0])).join(', ')}</div></div><div class="row-form">${has?'<span class="pill q-mastery">Added</span>':`<button class="btn sm" type="button" data-act="addsample" data-i="${i}">Add</button>`}</div></div>`}).join('')}</div>
   <div class="clients mt">${cards}</div>`;
@@ -1840,6 +1864,7 @@ function render(){
   const fn={dashboard:pDashboard,engine:pEngine,documents:pDocuments,define:pDefine,knowledge:pKnowledge,graph:pGraph,content:pContent,measure:pMeasure,intervene:pIntervene,analytics:pAnalytics,tasks:pTasks,courses:pCourses,workspace:pWorkspace,users:pUsers,mail:pMail,security:pSecurity,audit:pAudit,account:pAccount,help:pHelp}[page];
   if(!pr&&!NOPROJ.includes(page)){main.innerHTML=noProject();return}
   const D=pr&&!NOPROJ.includes(page)?compute():null;
+  if(D&&needsSetup(D)&&SETUP_PAGES.includes(page)){main.innerHTML=setupHTML(D);return}
   main.innerHTML=fn(D);
   if(page==='dashboard'&&S.role!=='learner')drawQuad(D);
   if(page==='graph')drawMap(D);
@@ -1890,7 +1915,7 @@ document.addEventListener('click',e=>{closePops(e);const b=e.target.closest('[da
   if(a==='il'){S.il=b.dataset.l;saveSettings({il:S.il});render()}
   if(a==='delasset'){if(delArm!==b.dataset.id){delArm=b.dataset.id;render();return}delArm=null;deleteDoc(b.dataset.id,pr.id)}
   if(a==='draft'){const as=pr.assets.find(x=>x.id===b.dataset.id);const L={id:uid('l'),title:`${skillName(D.t,as.skills[0])}: what the experts know`,skill:as.skills[0],assets:[as.id],body:(as.notes||[]).map(n=>`${n.q}\n${n.a}`).join('\n\n')||`Notes from ${as.expert}.`,facts:[],quiz:[],published:false,completions:0};pr.lessons.push(L);editLesson=L.id;save();location.hash='content';render()}
-  if(a==='newl'){const L={id:uid('l'),title:'Untitled lesson',skill:D.used[0]?D.used[0].id:D.t.skills[0].id,assets:[],body:'',facts:[],quiz:[],published:false,completions:0};pr.lessons.push(L);editLesson=L.id;save();render()}
+  if(a==='newl'){const L={id:uid('l'),title:'Untitled lesson',skill:D.used[0]?D.used[0].id:(D.t.skills[0]||{id:''}).id,assets:[],body:'',facts:[],quiz:[],published:false,completions:0};pr.lessons.push(L);editLesson=L.id;save();render()}
   if(a==='editl'){editLesson=b.dataset.id;render()}
   if(a==='closel'){editLesson=null;render()}
   if(a==='genq'){const L=pr.lessons.find(l=>l.id===editLesson);L.facts=val('lFacts').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]&&x[1]).map(x=>[x[0],x.slice(1).join(' | ')]);L.title=val('lTitle').trim()||L.title;L.body=val('lBody');L.skill=val('lSkill');L.quiz=genQuiz(L.facts,L.id);save();render()}
@@ -1899,7 +1924,7 @@ document.addEventListener('click',e=>{closePops(e);const b=e.target.closest('[da
   if(a==='lopen'){openLesson=b.dataset.id;render();main.scrollTop=0}
   if(a==='lback'){openLesson=null;render()}
   if(a==='lstart'){const L=pr.lessons.find(l=>l.id===b.dataset.id);quizRun={src:'lesson',lessonId:L.id,qs:L.quiz.map(q=>({...q,skill:L.skill})),i:0,sel:null,ans:[]};render()}
-  if(a==='open'){switchProject(b.dataset.id)}
+  if(a==='open'){closeDlg();switchProject(b.dataset.id);if(page==='workspace')location.hash='dashboard'}
   if(a==='delproj'||a==='delclient'){if(delArm!==b.dataset.id){delArm=b.dataset.id;render();return}
     delArm=null;api(a==='delproj'?'projectDelete':'clientDelete',{id:b.dataset.id}).then(()=>reload()).then(()=>toast(a==='delproj'?'Project deleted.':'Client deleted.')).catch(er=>{toast(er.message,true);render()})}
   if(a==='qstart'){quizRun={src:'check',qs:D.Q,i:0,sel:null,ans:[]};render()}
@@ -2205,6 +2230,55 @@ function noProject(){
 async function saveSettings(o){try{await api('settingsSave',o);Object.assign(S.settings,o);toast('Settings saved.')}catch(e){toast(e.message,true)}}
 async function busy(form,fn){const b=form.querySelector('button[type=submit]');if(b)b.disabled=true;try{await fn()}catch(e){toast(e.message,true)}finally{if(b&&b.isConnected)b.disabled=false}}
 
+/* ---------- blank projects (v2.5) ---------- */
+const SETUP_PAGES=['dashboard','engine','graph','measure','intervene','analytics','tasks','courses'];
+const needsSetup=D=>!D.t.units.length||!D.t.roles.length||!D.used.length;
+function setupSteps(D){const t=D.t,pr=D.pr;const pub=pr.lessons.filter(l=>l.published&&l.quiz.length).length;
+  return [['Describe the mission',!!t.mission,'Program basics','define'],['Add teams',t.units.length>0,`${t.units.length} teams`,'define'],['Add duty positions',t.roles.length>0,`${t.roles.length} positions`,'define'],
+    ['Build the skill library',t.skills.length>0,`${t.skills.length} skills`,'define'],['Require skills for each position',D.used.length>0,`${D.used.length} skills required`,'define'],
+    ['Add performance outcomes (optional)',pr.outcomes.length>0,`${pr.outcomes.length} outcomes`,'define'],['Add training material (optional)',pr.assets.length>0,`${pr.assets.length} sources`,'documents'],
+    ['Publish a lesson with key facts (gives learners a readiness check)',pub>0,`${pub} published`,'content']]}
+function setupHTML(D){
+  const t=D.t,pr=D.pr,ed=S.role!=='learner';
+  if(!ed)return `<h1>${ESC(pr.name)} is being set up.</h1><p class="sub">Your program leaders are still defining the teams, positions and skills for this project. Check back soon. Your documents are available now.</p><div class="row-form"><a class="btn pri" href="#documents">Open documents</a></div>`;
+  const steps=setupSteps(D);
+  const done=steps.filter(x=>x[1]).length;
+  return `<h1>Set up ${ESC(pr.name)}: ${done} of ${steps.length} steps done.</h1><p class="sub">This project started blank. Add teams, duty positions and the skills each position needs, and the readiness dashboards fill in automatically.</p>
+  <div class="card"><div class="progress" style="margin-bottom:14px"><div style="width:${Math.round(100*done/steps.length)}%"></div></div><ol class="gs">${steps.map(([h,ok,d,pg])=>`<li><div><b>${ok?'\u2713 ':''}${ESC(h)}</b><span>${ESC(d)}</span></div><a class="btn sm ${ok?'':'pri'}" href="#${pg}">${ok?'Review':'Start'}</a></li>`).join('')}</ol></div>`;
+}
+
+/* ---------- clients & projects management (v2.6) ---------- */
+const tplName=k=>k==='blank'?'Blank':((TEMPLATES[k]||{}).label||k)+' template';
+const tplOptions=sel=>Object.entries(TEMPLATES).map(([k,t])=>`<option value="${k}" ${k===(sel||'blank')?'selected':''}>${k==='blank'?'Blank project: start from scratch':t.label+' template'}</option>`).join('');
+let dlgArm=null;
+function pWorkspace(){
+  const q=(S.wsq||'').toLowerCase();
+  const cards=S.clients.map(c=>{
+    const all=S.projects.filter(p=>p.clientId===c.id);const cm=!q||c.name.toLowerCase().includes(q);
+    const ps=cm?all:all.filter(p=>p.name.toLowerCase().includes(q));if(!cm&&!ps.length)return '';
+    const rows=ps.map(p=>{const D=compute(p);const setup=needsSetup(D);const st=setup?setupSteps(D):null;const dn=st?st.filter(x=>x[1]).length:0;
+      return `<div class="proj ${p.id===S.cur?'cur':''}"><div style="min-width:0"><b>${ESC(p.name)}</b><div class="hint" style="margin:0">${ESC(tplName(p.tpl))} \u00b7 ${setup?`<span style="color:var(--amb);font-weight:700">Setup: ${dn} of ${st.length} steps</span>`:`${D.people.length} people \u00b7 <b style="color:${toneCol(D.overall)}">${D.overall}% ready</b>`} \u00b7 ${p.members.length} member${p.members.length===1?'':'s'}</div></div>
+      <div class="row-form" style="flex-wrap:nowrap">${p.id===S.cur?'<span class="pill q-mastery">Open</span>':`<button class="btn sm" data-act="open" data-id="${p.id}" type="button">Open</button>`}<button class="btn sm" data-act="members" data-id="${p.id}" type="button">Members</button><button class="btn sm" data-act="projmanage" data-id="${p.id}" type="button">Manage</button></div></div>`}).join('');
+    return `<div class="card" style="margin:0"><div class="row-form" style="justify-content:space-between;flex-wrap:nowrap"><div style="min-width:0"><h2 style="overflow-wrap:anywhere">${ESC(c.name)}</h2><p class="hint" style="margin:2px 0 0">${all.length} project${all.length===1?'':'s'}${ps.length<all.length?` \u00b7 ${ps.length} shown`:''}</p></div><button class="btn sm" data-act="clientmanage" data-id="${c.id}" type="button">Manage</button></div>
+      <div class="mt">${rows||'<div class="empty" style="padding:14px">No projects yet. Add a blank one below.</div>'}</div>
+      <form class="row-form mt" id="qp-${c.id}" data-c="${c.id}"><input type="text" name="qpName" placeholder="New blank project name" required maxlength="120" style="flex:1 1 180px" aria-label="New blank project for ${ESC(c.name)}"><button class="btn sm pri" type="submit">Add blank project</button></form></div>`}).join('');
+  const shown=cards.trim()?cards:(S.clients.length?'<div class="card"><div class="empty">No clients or projects match your search.</div></div>':'');
+  return `<h1>Clients & projects: ${S.clients.length} client${S.clients.length===1?'':'s'}, ${S.projects.length} project${S.projects.length===1?'':'s'}.</h1><p class="sub">Each client has its own projects, and each project keeps separate outcomes, skills, documents, lessons, assessments and remediation. Start any project blank or from a template; rename, move or delete it with Manage.</p>
+  <div class="card"><div class="row-form" style="justify-content:space-between"><input type="search" id="wsQ" value="${ESC(S.wsq||'')}" placeholder="Search clients and projects" aria-label="Search clients and projects" style="flex:1 1 240px"><div class="row-form"><button class="btn pri" data-act="newclient" type="button">New client</button><button class="btn" data-act="newproject" type="button" ${S.clients.length?'':'disabled'}>New project</button></div></div></div>
+  ${S.clients.length?`<div class="clients mt">${shown}</div>`:`<div class="card"><div class="empty">No clients yet. Choose <b>New client</b> to add your first one; you can give it a blank project at the same time.</div></div>`}
+  <div class="card mt"><h2>Sample clients</h2><p class="hint">Add a ready-made client with its projects, outcomes, sample records, lesson and readiness check. Matching training files are in the repository\u2019s samples folder.</p>
+  ${SAMPLE_SETS.map(([cn,ps,d],i)=>{const has=S.clients.some(c=>c.name===cn);return `<div class="proj"><div><b>${ESC(cn)}</b><div class="hint" style="margin:0">${ESC(d)} \u00b7 ${ps.map(x=>ESC(x[0])).join(', ')}</div></div><div class="row-form">${has?'<span class="pill q-mastery">Added</span>':`<button class="btn sm" type="button" data-act="addsample" data-i="${i}">Add</button>`}</div></div>`}).join('')}</div>`;
+}
+function newClientDlg(){openDlg(`<div class="dlghead"><h2>New client</h2>${XBTN}</div><form class="stackf" id="newClientForm"><label>Client name<input type="text" id="ncName" required maxlength="120" autofocus></label><label>First project name (optional)<input type="text" id="ncProj" maxlength="120" placeholder="Leave empty to add projects later"></label><p class="hint" style="margin:0">The first project starts blank. You can add more blank or template projects any time.</p><div class="row-form"><button class="btn pri" type="submit">Create client</button><button class="btn" type="button" data-act="dlgclose">Cancel</button></div></form>`)}
+function newProjectDlg(cid){openDlg(`<div class="dlghead"><h2>New project</h2>${XBTN}</div><form class="stackf" id="newProjForm"><label>Client<select id="npClient">${S.clients.map(c=>`<option value="${c.id}" ${c.id===(cid||(P()||{}).clientId)?'selected':''}>${ESC(c.name)}</option>`).join('')}</select></label><label>Project name<input type="text" id="npName" required maxlength="120" autofocus placeholder="e.g. Q2 recertification"></label><label>Start from<select id="npTpl">${tplOptions('blank')}</select></label><div class="row-form"><button class="btn pri" type="submit">Create and open</button><button class="btn" type="button" data-act="dlgclose">Cancel</button></div></form>`)}
+function clientDlg(id){const c=S.clients.find(x=>x.id===id);if(!c)return;const ps=S.projects.filter(p=>p.clientId===id);dlgArm=null;
+  openDlg(`<div class="dlghead"><h2>Manage client</h2>${XBTN}</div><form class="stackf" id="clientEditForm" data-id="${id}"><label>Client name<input type="text" id="ceName" value="${ESC(c.name)}" required maxlength="120" autofocus></label><div class="row-form"><button class="btn pri" type="submit">Save name</button><button class="btn" type="button" data-act="newprojectfor" data-c="${id}">Add a project</button></div></form>
+  <div class="dsec"><h3>Delete client</h3><p class="hint">${ps.length?`This also deletes ${ps.length} project${ps.length===1?'':'s'} (${ps.map(p=>ESC(p.name)).join(', ')}) with their documents, lessons and results. This cannot be undone.`:'This client has no projects.'}</p><button class="btn warn" type="button" data-act="clientdel" data-id="${id}" id="cdBtn">Delete client</button></div>`)}
+function projectDlg(id){const p=S.projects.find(x=>x.id===id);if(!p)return;dlgArm=null;
+  openDlg(`<div class="dlghead"><div><h2>Manage project</h2><p class="hint" style="margin:0">${ESC(tplName(p.tpl))} \u00b7 ${p.assets.length} documents \u00b7 ${p.lessons.length} lessons</p></div>${XBTN}</div><form class="stackf" id="projEditForm" data-id="${id}"><label>Project name<input type="text" id="peName" value="${ESC(p.name)}" required maxlength="120" autofocus></label><label>Client<select id="peClient">${S.clients.map(c=>`<option value="${c.id}" ${c.id===p.clientId?'selected':''}>${ESC(c.name)}</option>`).join('')}</select></label><p class="hint" style="margin:0">Moving a project keeps its members, documents, lessons and results.</p><div class="row-form"><button class="btn pri" type="submit">Save changes</button><button class="btn" type="button" data-act="open" data-id="${id}">Open project</button></div></form>
+  <div class="dsec"><h3>Delete project</h3><p class="hint">Deletes the project with its documents, lessons and results. This cannot be undone.</p><button class="btn warn" type="button" data-act="projdel" data-id="${id}" id="pdBtn">Delete project</button></div>`)}
+function armBtn(btn,label){if(dlgArm!==btn.id){dlgArm=btn.id;btn.textContent=label;return false}return true}
+
 /* ---------- extra event handling ---------- */
 function onClick2(a,b,e){
   const H={
@@ -2222,6 +2296,15 @@ function onClick2(a,b,e){
     userpw:()=>{const u=ADM.users.users.find(x=>x.id===b.dataset.id);api('userResetPw',{id:u.id}).then(j=>showTemp(u.name,j.tempPassword)).catch(er=>toast(er.message,true))},
     usermailpw:()=>api('userResetPw',{id:b.dataset.id,email:true}).then(j=>{toast(j.message);closeDlg()}).catch(er=>toast(er.message,true)),
     members:()=>membersDlg(b.dataset.id),
+    newclient:newClientDlg,
+    newproject:()=>newProjectDlg(),
+    newprojectfor:()=>newProjectDlg(b.dataset.c),
+    clientmanage:()=>clientDlg(b.dataset.id),
+    projmanage:()=>projectDlg(b.dataset.id),
+    clientdel:()=>{if(!armBtn(b,'Click again to delete the client and its projects'))return;b.disabled=true;api('clientDelete',{id:b.dataset.id}).then(async()=>{closeDlg();await reload();toast('Client deleted.')}).catch(er=>{b.disabled=false;toast(er.message,true)})},
+    projdel:()=>{if(!armBtn(b,'Click again to delete this project'))return;b.disabled=true;api('projectDelete',{id:b.dataset.id}).then(async()=>{closeDlg();await reload();toast('Project deleted.')}).catch(er=>{b.disabled=false;toast(er.message,true)})},
+    delunit:()=>{const i=+b.dataset.i;editTpl(c=>{c.units.splice(i,1)});S.unit=null},
+    delrole:()=>{const rid=b.dataset.r;if(delArm!==rid){delArm=rid;render();return}delArm=null;editTpl(c=>{c.roles=c.roles.filter(r=>r.id!==rid)})},
     addsample:()=>{b.disabled=true;b.textContent='Adding\u2026';addSampleSet(+b.dataset.i).then(async id=>{await reload();if(id)switchProject(id);toast('Sample client added. Add members to give people access.')}).catch(er=>{toast(er.message,true);render()})},
     thememode:()=>setTheme({mode:b.dataset.v}),
     themepal:()=>setTheme({palette:b.dataset.v})};
@@ -2234,14 +2317,22 @@ function onChange2(el,id){
   if(id==='mSec'){const p=document.getElementById('mPort');if(p)p.value=el.value==='ssl'?465:el.value==='tls'?587:25;return true}
   return false;
 }
-document.addEventListener('input',e=>{const id=e.target.id;const map={docQ:'docTable',audQ:'audTable'};if(!map[id])return;const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#'+map[id]+' tbody tr').forEach(tr=>{tr.hidden=q&&!(tr.dataset.s||'').includes(q)})});
+document.addEventListener('input',e=>{if(e.target.id==='wsQ'){S.wsq=e.target.value;const pos=e.target.selectionStart;render();const el=document.getElementById('wsQ');if(el){el.focus();el.setSelectionRange(pos,pos)}return}const id=e.target.id;const map={docQ:'docTable',audQ:'audTable'};if(!map[id])return;const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#'+map[id]+' tbody tr').forEach(tr=>{tr.hidden=q&&!(tr.dataset.s||'').includes(q)})});
 document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('#upZone');if(z){e.preventDefault();z.classList.add('over')}});
 document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('#upZone');if(z&&!z.contains(e.relatedTarget))z.classList.remove('over')});
 document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('#upZone');if(!z)return;e.preventDefault();z.classList.remove('over');if(e.dataTransfer&&e.dataTransfer.files.length)doUpload(e.dataTransfer.files,{skills:checked('upSkill'),vis:val('upVis'),prog:'up'})});
 function onSubmit2(id,f){
+  if(id.startsWith('qp-'))return busy(f,async()=>{const n=f.qpName.value.trim();if(!n)return;const pid=await createProject(f.dataset.c,n,'blank');await reload();switchProject(pid);location.hash='define';toast('Blank project created. Start by adding teams and positions.')}),true;
   const H={
-    clientForm:()=>busy(f,async()=>{const n=val('cName').trim();if(!n)return;await api('clientSave',{name:n});await reload();toast('Client added.')}),
-    projForm:()=>busy(f,async()=>{const n=val('pName').trim();if(!n)return;const pid=await createProject(val('pClient'),n,val('pTpl'));await reload();switchProject(pid);toast('Project created. Add members to give people access.')}),
+    newClientForm:()=>busy(f,async()=>{const n=val('ncName').trim();if(!n)return;const pn=val('ncProj').trim();const c=await api('clientSave',{name:n});let pid=null;if(pn)pid=await createProject(c.id,pn,'blank');closeDlg();await reload();if(pid){switchProject(pid);location.hash='define';toast('Client and blank project created.')}else toast('Client added. Add a blank project on its card.')}),
+    newProjForm:()=>busy(f,async()=>{const n=val('npName').trim();if(!n)return;const tk=val('npTpl');const pid=await createProject(val('npClient'),n,tk);closeDlg();await reload();switchProject(pid);if(tk==='blank'){location.hash='define';toast('Blank project created. Start by adding teams and positions.')}else toast('Project created. Add members to give people access.')}),
+    clientEditForm:()=>busy(f,async()=>{await api('clientSave',{id:f.dataset.id,name:val('ceName')});closeDlg();await reload();toast('Client renamed.')}),
+    projEditForm:()=>busy(f,async()=>{const id=f.dataset.id;await api('projectUpdate',{id,name:val('peName'),clientId:val('peClient')});closeDlg();await reload();toast('Project saved.')}),
+    missionForm:()=>{editTpl(c=>{c.mission=val('mission').trim()});toast('Mission saved.')},
+    unitForm:()=>{const n=val('newUnit').trim();if(!n)return;if(tpl().units.includes(n))return toast('That team already exists.',true);editTpl(c=>{c.units.push(n)})},
+    roleForm:()=>{const n=val('newRole').trim();if(!n)return;editTpl(c=>{c.roles.push({id:uid('r'),name:n,req:{}})})},
+    clientForm:()=>busy(f,async()=>{const n=val('cName').trim();if(!n)return;const pn=val('cProj').trim();const c=await api('clientSave',{name:n});let pid=null;if(pn)pid=await createProject(c.id,pn,'blank');await reload();if(pid){switchProject(pid);location.hash='define';toast('Client and blank project created. Start by adding teams and positions.')}else toast('Client added.')}),
+    projForm:()=>busy(f,async()=>{const n=val('pName').trim();if(!n)return;const tk=val('pTpl');const pid=await createProject(val('pClient'),n,tk);await reload();switchProject(pid);if(tk==='blank'){location.hash='define';toast('Blank project created. Start by adding teams and positions.')}else toast('Project created. Add members to give people access.')}),
     limitsForm:()=>saveSettings({maxUploadMB:+val('secMax')||50,linkMaxDays:+val('secDays')||30}),
     docEditForm:()=>busy(f,async()=>{await api('docUpdate',{id:docOpen.id,name:val('deName'),visibility:val('deVis'),skills:checked('deSkill')});toast('Details saved.');await reloadDoc()}),
     shareForm:()=>busy(f,async()=>{const ids=checked('shU');if(!ids.length)throw new Error('Tick at least one person.');const j=await api('shareAdd',{id:docOpen.id,userIds:ids,perm:val('shPerm'),message:val('shMsg')});toast(`Shared with ${j.added} ${j.added===1?'person':'people'}.`);await reloadDoc()}),
