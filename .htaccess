@@ -6,8 +6,7 @@ Options -Indexes
 # Never serve data, databases, keys or Git internals
 RedirectMatch 404 /(data|muster-data)(/|$)
 RedirectMatch 404 /\.git
-# Training packet files live in the repo for loading into Muster, not for the public web
-RedirectMatch 404 /samples(/|$)
-<FilesMatch "\.(db|sqlite|sqlite3|bin|log|md)$|^\.(app-key|user\.ini)$">
+RedirectMatch 404 /(samples|tools)(/|$)
+<FilesMatch "\.(db|sqlite|sqlite3|bin|log|md|py)$|^\.(app-key|user\.ini)$|^(muster-)?secrets\.php$">
   Require all denied
 </FilesMatch>

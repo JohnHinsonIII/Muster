@@ -1,7 +1,7 @@
 <?php
 /**
  * ═══════════════════════════════════════════════════════════════════
- *  Muster — Human Readiness Platform  v2.6 (PHP + SQLite)
+ *  Muster — Human Readiness Platform  v2.7 (PHP + SQLite)
  *  Multi-client readiness programs, document sharing, e-mail notices,
  *  and user role management in ONE file.
  *  Developed by John H. Hinson III, PhD · NexaBridge AI
@@ -33,7 +33,7 @@ if (PHP_VERSION_ID < 80100 || !extension_loaded('pdo_sqlite')) {
 }
 
 const APP_NAME = 'Muster';
-const APP_VERSION = '2.6';
+const APP_VERSION = '2.7';
 const ROLES = ['admin' => 'Admin', 'leader' => 'Unit leader', 'learner' => 'Learner'];
 const BLOCKED_EXT = ['php','php3','php4','php5','php7','php8','phtml','phar','pht','phps','cgi','pl','py','rb','sh','bash','exe','dll','com','bat','cmd','msi','vbs','vbe','js','jse','mjs','wsf','wsh','ps1','psm1','scr','jar','htaccess','htpasswd','asp','aspx','jsp','shtml','svg','html','htm','xhtml','hta'];
 const INLINE_MIME = ['application/pdf','image/png','image/jpeg','image/gif','image/webp','text/plain','video/mp4','audio/mpeg'];
@@ -151,9 +151,9 @@ function csrfToken(): string { if (empty($_SESSION['csrf'])) $_SESSION['csrf'] =
 function csrfOk(): bool { $t = $_SERVER['HTTP_X_CSRF'] ?? ($_POST['csrf'] ?? ''); return is_string($t) && !empty($_SESSION['csrf']) && hash_equals($_SESSION['csrf'], $t); }
 function securityHeaders(string $nonce = ''): void {
     header('X-Content-Type-Options: nosniff'); header('X-Frame-Options: DENY'); header('Referrer-Policy: same-origin');
-    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    header('Permissions-Policy: camera=(), microphone=(self), geolocation=()');   // the optional avatar interviewer listens through the microphone
     if (isHttps()) header('Strict-Transport-Security: max-age=31536000');
-    if ($nonce) header("Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-$nonce'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+    if ($nonce) header("Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-$nonce'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
 }
 function rateLimited(string $k, int $max, int $win): bool {
     $d = db(); $d->prepare('DELETE FROM ratelimit WHERE ts<?')->execute([now() - 86400]);
@@ -758,6 +758,7 @@ function api(string $action): never {
             requireAdmin(); $rows = $d->query('SELECT ts,user_name,event,detail,ip FROM audit ORDER BY id DESC LIMIT 300')->fetchAll();
             ok(['items' => array_map(fn($r) => ['at' => iso((int)$r['ts']), 'user' => $r['user_name'], 'event' => $r['event'], 'detail' => $r['detail'], 'ip' => $r['ip']], $rows)]);
     }
+    if (preg_match('/^av[A-Z]/', $action) && function_exists('avatar_api')) avatar_api($action, $body);   // optional avatar interviewer module
     fail('Unknown action.', 404);
 }
 function docAudience(array $doc, bool $sharesOnly = false): array {
@@ -841,6 +842,8 @@ function handlePublicLink(): never {
 
 // ─────────────────────────────────────────── router
 startSession();
+// Optional modules. The avatar interviewer lives in avatar/ and adds its own API actions, pages and one script tag.
+if (is_file(__DIR__ . '/avatar/avatar.php')) require __DIR__ . '/avatar/avatar.php';
 if (isset($_GET['api'])) { securityHeaders(); try { api(preg_replace('/[^A-Za-z]/', '', (string)$_GET['api'])); } catch (Throwable $e) { error_log('[Muster] ' . $e->getMessage()); fail('Something went wrong on the server. ' . ($e instanceof PDOException ? 'Database error.' : ''), 500); } }
 if (isset($_GET['dl'])) handleDownload();
 if (isset($_GET['s'])) handlePublicLink();
@@ -851,7 +854,7 @@ $raw = (string)file_get_contents(__FILE__);
 $mark = "\n__halt_" . "compiler();";
 $at = strrpos($raw, $mark);
 $page = $at === false ? '' : substr($raw, $at + strlen($mark));
-echo str_replace(['{{NONCE}}', '{{CSRF}}'], [$nonce, csrfToken()], $page);
+echo str_replace(['{{NONCE}}', '{{CSRF}}', '{{MODULES}}'], [$nonce, csrfToken(), function_exists('avatar_script_tag') ? avatar_script_tag($nonce) : ''], $page);
 exit;
 __halt_compiler();<!doctype html>
 <html lang="en" data-theme="light" data-palette="classic"><head><meta charset="utf-8">
@@ -1861,13 +1864,14 @@ function render(){
     cliSel.innerHTML=S.clients.filter(c=>S.projects.some(p=>p.clientId===c.id)||S.me.role==='admin').map(c=>`<option value="${c.id}">${ESC(c.name)}</option>`).join('');cliSel.value=pr.clientId;
     prjSel.innerHTML=S.projects.filter(p=>p.clientId===pr.clientId).map(p=>`<option value="${p.id}">${ESC(p.name)}</option>`).join('');prjSel.value=pr.id}
   nav.innerHTML=navHTML();
-  const fn={dashboard:pDashboard,engine:pEngine,documents:pDocuments,define:pDefine,knowledge:pKnowledge,graph:pGraph,content:pContent,measure:pMeasure,intervene:pIntervene,analytics:pAnalytics,tasks:pTasks,courses:pCourses,workspace:pWorkspace,users:pUsers,mail:pMail,security:pSecurity,audit:pAudit,account:pAccount,help:pHelp}[page];
+  const fn={dashboard:pDashboard,engine:pEngine,documents:pDocuments,define:pDefine,knowledge:pKnowledge,graph:pGraph,content:pContent,measure:pMeasure,intervene:pIntervene,analytics:pAnalytics,tasks:pTasks,courses:pCourses,workspace:pWorkspace,users:pUsers,mail:pMail,security:pSecurity,audit:pAudit,account:pAccount,help:pHelp}[page]||EXTRA_PAGES[page];
   if(!pr&&!NOPROJ.includes(page)){main.innerHTML=noProject();return}
   const D=pr&&!NOPROJ.includes(page)?compute():null;
   if(D&&needsSetup(D)&&SETUP_PAGES.includes(page)){main.innerHTML=setupHTML(D);return}
   main.innerHTML=fn(D);
   if(page==='dashboard'&&S.role!=='learner')drawQuad(D);
   if(page==='graph')drawMap(D);
+  runHooks('render',page);
 }
 function switchProject(id){S.cur=id;S.unit=null;quizRun=null;editLesson=null;openLesson=null;persistLocal();render()}
 function route(){const parts=location.hash.slice(1).split('/');const h=parts[0];if(PAGES[h])page=h;
@@ -1955,6 +1959,18 @@ const notePanel=document.getElementById('notePanel'),userMenu=document.getElemen
 const dlg=document.getElementById('dlg'),dlgBody=document.getElementById('dlgBody'),toastEl=document.getElementById('toast');
 const ADM={},admLoading={};
 let docOpen=null;
+/* ---------- module bridge (v2.7): optional modules such as avatar/ plug in here ---------- */
+const HOOKS={render:[],api:[],boot:[]},EXTRA_PAGES={};
+function runHooks(k,...a){for(const f of HOOKS[k])try{f(...a)}catch(e){console.error(e)}}
+window.Muster={
+  get S(){return S},get page(){return page},get csrf(){return CSRF},get me(){return S.me},
+  P:()=>P(),tpl:()=>tpl(),api,toast,openDlg,closeDlg,render:()=>render(),reload:()=>reload(),ESC,skillName:id=>skillName(tpl(),id),IV_PROMPTS,XBTN,
+  on(k,f){HOOKS[k].push(f)},
+  // add a page to the menu: group is a NAV heading such as 'Administration'; roles who see it
+  addPage(key,label,icon,fn,{group='Administration',roles=['admin'],noProject=true}={}){
+    PAGES[key]=[label,icon];EXTRA_PAGES[key]=fn;if(noProject&&!NOPROJ.includes(key))NOPROJ.push(key);
+    for(const r of roles){const g=(NAV[r]||[]).find(x=>x[0]===group);if(g&&!g[1].includes(key))g[1].push(key)}}
+};
 
 async function api(action,data){
   let r,j;
@@ -1962,6 +1978,7 @@ async function api(action,data){
   catch(e){throw new Error('Cannot reach the server. Check your connection and try again.')}
   try{j=await r.json()}catch(e){j={ok:false,error:'The server sent an unexpected response ('+r.status+').'}}
   if(j.csrf)CSRF=j.csrf;
+  if(j.ok)runHooks('api',action,data,j);
   if(!j.ok){
     if(r.status===401&&S.me&&action!=='login'){S.me=null;showAuth('login','Your session ended. Please sign in again.')}
     const er=new Error(j.error||'Request failed.');er.status=r.status;er.data=j;throw er}
@@ -2000,7 +2017,7 @@ async function boot(){
   const j=await api('bootstrap');S.cur=null;applyBoot(j);
   const L=loadPrefs();if(S.projects.some(p=>p.id===L.cur))S.cur=L.cur;S.unit=L.unit||null;
   S.role=viewRoles().includes(L.role)?L.role:S.me.role;
-  authEl.hidden=true;appEl.hidden=false;route();startPolling();
+  authEl.hidden=true;appEl.hidden=false;route();startPolling();runHooks('boot');
 }
 async function start(){
   if(RESET)return showAuth('reset');
@@ -2356,4 +2373,5 @@ function onSubmit2(id,f){
 start();
 }
 </script>
+{{MODULES}}
 </body></html>

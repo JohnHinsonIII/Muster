@@ -1,0 +1,11 @@
+# Avatar interviewer module. Only page assets (scripts, styles, portraits, vendor files) are public.
+# PHP code, prompts, configuration and any local secrets file are never served directly.
+Options -Indexes
+<FilesMatch "\.(php|md|txt|ini|log|py|sh)$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 404 /avatar/(lib|api|admin/.*\.php|config|prompts)(/|$)
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+  AddType image/webp .webp
+</IfModule>

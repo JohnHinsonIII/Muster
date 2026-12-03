@@ -3,9 +3,19 @@
 A multi-client workforce readiness platform built around a six-step Readiness Engine:
 **define outcomes → capture knowledge → build the knowledge graph → create content → assess learners → remediate gaps.**
 
-Version 2.6 is a **PHP application with an SQLite database**, adding user accounts and roles, document upload and sharing, and e-mail notifications. It is still a single file: `index.php`.
+Version 2 is a **PHP application with an SQLite database**, adding user accounts and roles, document upload and sharing, and e-mail notifications. It is still a single file: `index.php`.
 
 ![Muster dashboard](screenshot.png)
+
+## What's new in v2.7: avatar interviewer (optional)
+An AI avatar (Jill, Kevin, Katie, Mike, or any you add) can run the **Guided SME interview** on *Capture knowledge* out loud. It asks the questions one at a time, with at most one follow-up each. It drafts each answer into the form, marked *not yet saved*. At the end it recaps, and the person edits and approves the answers before Muster's normal interview save runs.
+- Turn it on per client, with per-project overrides and a default avatar, under **Administration → Avatar interviewer**.
+- Natural voices are controlled under **Administration → Voices**.
+- Each person sets their free voice, microphone and speaker under **My account**.
+- Text transcripts only, never audio. They can be downloaded as TXT or PDF and every step is in the audit log.
+- Claude and ElevenLabs keys go in a `secrets.php` **outside the web root**. Without them a scripted interviewer and the free browser voices are used.
+
+The module lives in `avatar/`; delete the folder to remove it. See `avatar/README.md` for setup, secrets and how to add avatars.
 
 ## What's new in v2
 - **Sign-in and accounts** – first visit runs setup and creates the administrator. Passwords are hashed (Argon2id/bcrypt), sign-in is rate-limited with account lockout, sessions are protected with CSRF tokens, and every action lands in an **audit log**. Forgot-password and invitation links are one-time and time-limited.
@@ -14,10 +24,6 @@ Version 2.6 is a **PHP application with an SQLite database**, adding user accoun
 - **Sharing** – share a document with people in Muster (view or edit), or create a **secure link** with an expiry date, optional password and download limit, and e-mail it to anyone. Links can be switched off; downloads are counted and the owner is notified.
 - **Notifications** – a bell with in-app notices, plus e-mail for: documents shared with you, new project documents, comments on your documents, lessons published, remediation assigned or completed, invitations, role or project changes, and password resets. Each person can turn e-mail notices off under **My account**.
 - **Email & notices** (admin) – SMTP (SSL/TLS or STARTTLS, AUTH LOGIN) or PHP `mail()`, encrypted saved password, test e-mail, and a log of every message sent or failed.
-- **Appearance** – Light mode by default, with Dark and Match-system modes and six color palettes (Classic, Ocean, Forest, Plum, Sunrise, Slate). Pick from the user menu or **My account**; each person's choice is saved to their account and follows them to any device.
-- **Sample clients on demand** – admins can add any ready-made sample client from **Clients & projects → Sample clients**, including the new **Maximus Federal – Business Development & Growth** client with three proposal-lifecycle projects: **Capture Management**, **Proposal Development** and **Post-Submission & Growth**.
-- **Client & project management** – one page to search, add, rename and delete clients; give any client blank projects straight from its card; and rename, move between clients, or delete projects from **Manage**. Clients can exist with no projects yet.
-- **Blank projects** – start a client and project from scratch, without a template: add the first project right in the client form, or choose “Blank project” (the default) when adding a project. Define the mission, teams, duty positions, skills and outcomes yourself; a setup checklist guides you until the readiness dashboards have enough to show. Readiness check questions come from your published lessons.
 - **Shared data** – outcomes, roles, lessons, remediation and sign-offs are saved on the server, so everyone on a project sees the same plan. Each person's quiz answers and lesson completions are their own. Concurrent edits are detected (version check) instead of silently overwritten.
 
 ## Readiness features (from v1)
@@ -36,6 +42,13 @@ PHP **8.1 or newer** with `pdo_sqlite` (standard on Hostinger). `openssl` and `f
 ### Where data lives
 Muster keeps `muster.db`, uploaded `files/` and `.app-key` in one data folder. By default it is created **beside** the web folder (`../muster-data`), so Git deployments never touch it and it is never reachable from the web. If that folder can't be created it falls back to `./data`, which is locked by `.htaccess` (and ignored by Git). To choose another place set the `MUSTER_DATA_DIR` environment variable. **Back up this folder** — it is your whole database and every uploaded file.
 
+### Avatar interviewer secrets
+Copy `avatar/secrets.example.php` to `../muster-data/secrets.php`, next to `muster.db` and outside `public_html`, and add your keys:
+- `anthropic_key`
+- `elevenlabs_key` and the voice IDs
+
+Git deploys never touch that folder. Uploaded avatar portraits are also kept there, in `avatar/`.
+
 ### Upload size
 `.user.ini` raises PHP's limits to 64 MB per file. Muster's own limit (default 50 MB) and the longest share-link lifetime are set under **Security & access**.
 
@@ -44,11 +57,6 @@ Muster keeps `muster.db`, uploaded `files/` and `.app-key` in one data folder. B
 php -S 127.0.0.1:8000
 ```
 then open http://127.0.0.1:8000/.
-
-## Sample training packet
-`samples/Federal Benefits Services Agency - Training Packet/` holds 27 ready-to-load training files for the three federal example projects (DevSecOps, IT Help Desk, Customer Service Call Center), covering every file type Muster accepts: PDF, PowerPoint, Word, Excel, CSV, text, Markdown, PNG, MP4, MP3 and ZIP. Start with `00 Packet guide - start here.pdf`; `manifest.csv` lists the Muster skills to tag each file with. The folder is blocked from web access by `.htaccess`, so deploying the repo does not publish it.
-
-`samples/Maximus Federal - Proposal Lifecycle Training Packet/` holds 25 training files for the Business Development & Growth projects (capture, proposal development, orals, debriefs and growth), again covering every file type. They are generic training samples, not official Maximus policy.
 
 ## Previous version
 The browser-only demo (localStorage, no server) is kept at `legacy/muster-static.html`.

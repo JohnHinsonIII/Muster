@@ -6,3 +6,7 @@ muster-data/
 *.db
 *.db-wal
 *.db-shm
+
+# avatar interviewer keys: never commit
+secrets.php
+muster-secrets.php
