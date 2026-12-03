@@ -6,6 +6,8 @@ Copy everything below the line into Claude (Claude Code works best, with both re
 
 You are working on **Muster**, my multi-client workforce readiness platform (PHP + SQLite, GitHub repo `JohnHinsonIII/Muster`, auto-deployed to Hostinger by GitHub Actions). I want to add an **optional AI avatar interviewer**: a talking, animated character that conducts a Muster interview by voice or text, using Muster's own data and materials, and writes the answers into the interview's existing text boxes.
 
+my New avatars are in `JohnHinsonIII/Muster/samples/AvatarInstructions/AvatarImages`
+
 The avatar technology already exists in another project of mine, **Face to Face Bible** (repo `JohnHinsonIII/F2FBibleWebPHPProject`, folder `hosting/`). Use it as the **reference implementation**. Reuse its ideas and code, but do not copy its Bible content, branding or single-file structure.
 
 ## 1. Before writing any code
