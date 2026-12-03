@@ -3,7 +3,7 @@
 A multi-client workforce readiness platform built around a six-step Readiness Engine:
 **define outcomes → capture knowledge → build the knowledge graph → create content → assess learners → remediate gaps.**
 
-Version 2.4 is a **PHP application with an SQLite database**, adding user accounts and roles, document upload and sharing, and e-mail notifications. It is still a single file: `index.php`.
+Version 2.5 is a **PHP application with an SQLite database**, adding user accounts and roles, document upload and sharing, and e-mail notifications. It is still a single file: `index.php`.
 
 ![Muster dashboard](screenshot.png)
 
@@ -16,6 +16,7 @@ Version 2.4 is a **PHP application with an SQLite database**, adding user accoun
 - **Email & notices** (admin) – SMTP (SSL/TLS or STARTTLS, AUTH LOGIN) or PHP `mail()`, encrypted saved password, test e-mail, and a log of every message sent or failed.
 - **Appearance** – Light mode by default, with Dark and Match-system modes and six color palettes (Classic, Ocean, Forest, Plum, Sunrise, Slate). Pick from the user menu or **My account**; each person's choice is saved to their account and follows them to any device.
 - **Sample clients on demand** – admins can add any ready-made sample client from **Clients & projects → Sample clients**, including the new **Maximus Federal – Business Development & Growth** client with three proposal-lifecycle projects: **Capture Management**, **Proposal Development** and **Post-Submission & Growth**.
+- **Blank projects** – start a client and project from scratch, without a template: add the first project right in the client form, or choose “Blank project” (the default) when adding a project. Define the mission, teams, duty positions, skills and outcomes yourself; a setup checklist guides you until the readiness dashboards have enough to show. Readiness check questions come from your published lessons.
 - **Shared data** – outcomes, roles, lessons, remediation and sign-offs are saved on the server, so everyone on a project sees the same plan. Each person's quiz answers and lesson completions are their own. Concurrent edits are detected (version check) instead of silently overwritten.
 
 ## Readiness features (from v1)
