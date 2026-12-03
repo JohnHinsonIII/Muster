@@ -1,0 +1,62 @@
+FEDERAL BENEFITS SERVICES AGENCY
+CALL OPENING AND VERIFICATION SCRIPT
+Customer Service Call Center | Sample training material for a fictional agency
+Muster skills: Call opening & verification; Privacy & PII protection
+
+----------------------------------------------------------------------
+1. OPEN THE CALL (about 10 seconds)
+----------------------------------------------------------------------
+"Thank you for calling the Federal Benefits Services Agency.
+ My name is [first name]. How can I help you today?"
+
+ - Smile; it can be heard.
+ - Let the caller finish before you speak.
+
+----------------------------------------------------------------------
+2. EXPLAIN WHY YOU NEED TO VERIFY
+----------------------------------------------------------------------
+"I can help with that. To protect your information, I need to
+ confirm a few details first."
+
+----------------------------------------------------------------------
+3. VERIFY WITH TWO APPROVED ELEMENTS
+----------------------------------------------------------------------
+"Can you please tell me your claim number, or the last four
+ digits of your Social Security number?"
+
+"Thank you. And can you tell me your date of birth?"
+   (or: "the address we have on file?")
+
+ - ASK, DON'T TELL: never read details out for the caller to confirm.
+ - Both elements must match the record.
+
+----------------------------------------------------------------------
+4. IF VERIFICATION FAILS
+----------------------------------------------------------------------
+"I'm sorry, I'm not able to confirm those details, so I can't
+ discuss the specifics of a case. I can give you general
+ information, or you can verify online or at a local office."
+
+ - Do not say which detail did not match.
+ - Do not confirm that a case exists.
+
+----------------------------------------------------------------------
+5. THIRD-PARTY CALLERS
+----------------------------------------------------------------------
+"Are you calling on behalf of someone else?"
+ - Check for written authorization on file.
+ - None on file: give general information only.
+
+----------------------------------------------------------------------
+6. RELAY CALLS (TRS / 711)
+----------------------------------------------------------------------
+ - Speak directly to the caller, not the operator.
+ - Pause after each sentence for the relay.
+ - Never hang up on a relay call.
+
+----------------------------------------------------------------------
+7. CLOSE THE CALL
+----------------------------------------------------------------------
+"To recap, [next steps]. Your reference number is [number].
+ Is there anything else I can help you with today?
+ Thank you for calling the Federal Benefits Services Agency."

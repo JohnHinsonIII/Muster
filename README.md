@@ -41,6 +41,9 @@ php -S 127.0.0.1:8000
 ```
 then open http://127.0.0.1:8000/.
 
+## Sample training packet
+`samples/Federal Benefits Services Agency - Training Packet/` holds 27 ready-to-load training files for the three federal example projects (DevSecOps, IT Help Desk, Customer Service Call Center), covering every file type Muster accepts: PDF, PowerPoint, Word, Excel, CSV, text, Markdown, PNG, MP4, MP3 and ZIP. Start with `00 Packet guide - start here.pdf`; `manifest.csv` lists the Muster skills to tag each file with. The folder is blocked from web access by `.htaccess`, so deploying the repo does not publish it.
+
 ## Previous version
 The browser-only demo (localStorage, no server) is kept at `legacy/muster-static.html`.
 

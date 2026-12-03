@@ -1,0 +1,28 @@
+Muster project,File,File type,Tag with Muster skills,Matches a sample record in Muster,Size (KB),Description
+DevSecOps,Agency secure SDLC standard.pdf,PDF,Static code analysis (SAST); Dependency scanning (SCA); Secrets management,Yes,49,"Required secure development practices, fix-time limits and roles"
+DevSecOps,RMF control mapping.pdf,PDF,ATO & RMF controls; Infrastructure as code,Yes,48,Seven RMF steps and an NIST SP 800-53 control-to-evidence map
+DevSecOps,Pipeline security gates.pptx,PowerPoint,CI/CD pipelines; Static code analysis (SAST),Yes,49,7-slide deck with speaker notes and a knowledge check
+DevSecOps,Container hardening walkthrough.mp4,Video,Container security,Yes,1582,"Narrated, captioned 1-minute walkthrough of five hardening steps"
+DevSecOps,Secrets rotation runbook.docx,Word,Secrets management; Incident response,No,38,Scheduled and emergency rotation procedure
+DevSecOps,Vulnerability SLA tracker.xlsx,Excel,Dependency scanning (SCA); Container security; ATO & RMF controls,No,12,"Findings tracker with live due dates, status and a summary sheet"
+DevSecOps,Pipeline gate diagram.png,Image,CI/CD pipelines; Static code analysis (SAST),No,438,One-page job aid showing the five gates and fix-time limits
+DevSecOps,Sample pipeline configuration.zip,Archive (ZIP),CI/CD pipelines; Container security; Secrets management,No,2,"Example .gitlab-ci.yml, hardened Dockerfile, pre-commit and gate policy"
+IT Help Desk,Service desk SOP v4.pdf,PDF,Ticket triage & priority; Incident vs. request (ITIL); Knowledge base use,Yes,47,"How to log, prioritize, resolve and close every contact"
+IT Help Desk,Identity verification script.pdf,PDF,Account & password resets; Phishing reporting,Yes,69,Word-for-word verification script for resets and unlocks
+IT Help Desk,PIV card troubleshooting.pptx,PowerPoint,PIV/CAC card support,Yes,46,6-slide deck: top five PIV issues and a troubleshooting flow
+IT Help Desk,Remote support tool demo.mp4,Video,Remote desktop support,Yes,1285,"Narrated, captioned demo of a consented remote session (fictional tool)"
+IT Help Desk,Ticket priority matrix.xlsx,Excel,Ticket triage & priority; Incident vs. request (ITIL),No,9,Impact × urgency matrix plus a self-checking practice sheet
+IT Help Desk,Knowledge base article template.docx,Word,Knowledge base use; Customer communication,No,38,"Article template, writing rules and a worked example"
+IT Help Desk,Common ticket categories.csv,CSV,Ticket triage & priority; Incident vs. request (ITIL),No,1,"Category list with record type, default priority and assignment group"
+IT Help Desk,Phishing report quick card.png,Image,Phishing reporting,No,398,"Red flags, what to tell the user, and how to log each case"
+IT Help Desk,Service desk shift handoff.md,Markdown,Ticket triage & priority; Customer communication,No,2,Shift handoff checklist and template
+Customer Service Call Center,Call handling guide FY27.pdf,PDF,Call opening & verification; Escalation & warm transfer,Yes,69,"The five parts of every call, warm transfer and accessibility"
+Customer Service Call Center,Benefits program FAQ.pdf,PDF,Benefits program knowledge; Plain-language explanations,Yes,46,Plain-language answers for a fictional benefit program
+Customer Service Call Center,Identity verification & privacy.pptx,PowerPoint,Privacy & PII protection; Call opening & verification,Yes,46,"6-slide deck on PII, verification and incident reporting"
+Customer Service Call Center,De-escalation role-play.mp4,Video,De-escalation,Yes,1300,Captioned role-play with two voices showing four techniques
+Customer Service Call Center,Sample call - warm transfer.mp3,Audio,Escalation & warm transfer; Call opening & verification,No,1564,2-minute sample call demonstrating a warm transfer
+Customer Service Call Center,Sample call - warm transfer transcript.txt,Text,Escalation & warm transfer,No,2,Transcript of the sample call (Section 508 companion)
+Customer Service Call Center,QA scorecard.xlsx,Excel,CRM case notes; Privacy & PII protection; De-escalation,No,8,Weighted quality scorecard with automatic privacy fail
+Customer Service Call Center,Plain-language rewrite exercise.docx,Word,Plain-language explanations; Benefits program knowledge,No,38,Exercise with examples and an answer key
+Customer Service Call Center,Call opening script.txt,Text,Call opening & verification; Privacy & PII protection,No,3,"Opening, verification and closing script"
+Customer Service Call Center,Escalation flowchart.png,Image,Escalation & warm transfer; De-escalation,No,365,Decision flowchart for when and how to escalate

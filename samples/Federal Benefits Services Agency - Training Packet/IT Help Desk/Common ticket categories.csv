@@ -1,0 +1,14 @@
+Category,Subcategory,Record type,Default priority,Assignment group,KB article,Muster skill
+Account,Password reset,Service request,P4,Service Desk Tier 1,KB-1001,Account & password resets
+Account,Account locked,Incident,P3,Service Desk Tier 1,KB-1002,Account & password resets
+Identity,PIV card not detected,Incident,P3,Service Desk Tier 1,KB-1110,PIV/CAC card support
+Identity,PIV PIN locked,Service request,P3,Card Office,KB-1112,PIV/CAC card support
+Identity,Certificate expired,Service request,P3,Card Office,KB-1115,PIV/CAC card support
+Security,Suspicious email reported,Incident,P2,Security Operations,KB-1200,Phishing reporting
+Security,Clicked a phishing link,Incident,P1,Security Operations,KB-1201,Phishing reporting
+Email,Outlook password prompts,Incident,P4,Service Desk Tier 1,KB-1042,Knowledge base use
+Network,VPN will not connect,Incident,P3,Network Operations,KB-1300,Remote desktop support
+Hardware,Laptop will not start,Incident,P3,Field Support,KB-1400,Remote desktop support
+Access,Shared drive access,Service request,P4,Service Desk Tier 1,KB-1500,Incident vs. request (ITIL)
+Software,Install approved software,Service request,P4,Desktop Engineering,KB-1600,Incident vs. request (ITIL)
+Application,Claims system unavailable,Incident,P1,Application Support,KB-1700,Ticket triage & priority
