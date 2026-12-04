@@ -58,6 +58,9 @@ php -S 127.0.0.1:8000
 ```
 then open http://127.0.0.1:8000/.
 
+## Design documents
+`docs/Design/` holds the design and specification set for v2.7 in Word and PDF: index, Software Requirements Specification, System Architecture Document, Software Design Document, Database Design and Data Dictionary, API and Interface Control Document, Security Design and NIST SP 800-53 mapping, Deployment and Operations Guide, Test Plan with traceability matrix, and a one-page overview.
+
 ## Training guide
 `docs/Training Guide/` holds the complete **Muster Training Guide** (v2.7) as Word and PDF, organized for administrators, unit leaders and learners, with screenshots of every page. Like `samples/`, the folder is blocked from web access by `.htaccess`.
 
