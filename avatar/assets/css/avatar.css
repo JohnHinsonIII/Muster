@@ -97,9 +97,8 @@ body.av-lock{overflow:hidden}
 .av-preview{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .av-preview canvas,.av-preview img{width:120px;height:150px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:radial-gradient(60% 50% at 50% 34%,var(--hero),var(--panel))}
 .av-ok{color:var(--av-ok);font-weight:800}.av-no{color:var(--slate);font-weight:700}
-@media(max-width:980px){
-  .av-grid{grid-template-columns:minmax(0,1fr)!important}
-  .av-dock{position:relative;top:0}
-  .av-dock:not(.av-full) .av-stage{aspect-ratio:auto;height:min(46vh,340px)}
-  .av-coderow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-}
+/* follows the width of the page area (Muster sets w-lt* classes on #main), not the window */
+#main.w-lt720 .av-grid{grid-template-columns:minmax(0,1fr)!important}
+#main.w-lt720 .av-dock:not(.av-full){position:relative;top:0}
+#main.w-lt720 .av-dock:not(.av-full) .av-stage{aspect-ratio:auto;height:min(46vh,340px)}
+#main.w-lt720 .av-coderow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}

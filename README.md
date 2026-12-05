@@ -22,6 +22,11 @@ It splits the document into sections and suggests the skill each one teaches. It
 
 The module lives in `curator/`; delete the folder to remove it. See `curator/README.md`.
 
+### Layout for iPads and laptops (v2.8)
+- **Below 1024 px wide (iPad portrait and phones):** the sidebar becomes a slide-out menu (☰). The header stays on one line, and on phones the Client, Project and View as pickers move to the top of the menu. The menu is keyboard and screen-reader accessible: focus moves in, Escape closes it, and focus returns to ☰.
+- **1024–1439 px (iPad landscape and smaller laptops):** the sidebar is narrower (200 px instead of 240 px).
+- **Page layouts:** they follow the width the page area actually has (a `ResizeObserver` sets `w-lt900`, `w-lt720`, `w-lt640` and `w-lt560` on `#main`), so they reflow when the sidebar narrows or slides away. The avatar and Content Curator modules use the same classes.
+
 ## What's new in v2.7: avatar interviewer (optional)
 An AI avatar (Jill, Kevin, Katie, Mike, or any you add) can run the **Guided SME interview** on *Capture knowledge* out loud. It asks the questions one at a time, with at most one follow-up each. It drafts each answer into the form, marked *not yet saved*. At the end it recaps, and the person edits and approves the answers before Muster's normal interview save runs.
 - Turn it on per client, with per-project overrides and a default avatar, under **Administration → Avatar interviewer**.

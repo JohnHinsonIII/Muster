@@ -872,27 +872,32 @@ __halt_compiler();<!doctype html>
    PICTURE the live readiness heatmap plus a knowledge-vs-confidence quadrant of every person
    COLOUR white, ink #101418, yellow slab #ffd84a behind the key figure, slate; status red/amber/teal
    TYPE Manrope 800 display + Manrope text
-   LAYOUT header with client/project switcher, sidebar nav grouped by engine step, main content; phone: tabs on top, stacked */
+   LAYOUT header with client/project switcher, sidebar nav grouped by engine step, main content; below 1024px the sidebar is a slide-out menu and the header stays on one line; page layouts follow the width they actually have */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--panel:light-dark(#f6f7f9,#171c22);--ink:light-dark(#101418,#eef1f4);--slate:light-dark(#5b6672,#9aa5b1);--line:light-dark(#e3e6ea,#2a313a);--yel:#ffd84a;--red:light-dark(#d93a3f,#ff6b6f);--amb:light-dark(#c98500,#f5b83d);--teal:light-dark(#0f8f80,#3fd0bd);--blue:light-dark(#3557d4,#7f9cff);--grey:light-dark(#8a939c,#6d7782);--redbg:light-dark(#fde8e8,#3a1d20);--ambbg:light-dark(#fff3d6,#3a2f14);--tealbg:light-dark(#dcf5f1,#123631)}
+:root{--red-ink:light-dark(#a8262b,#ff8a8d);--teal-ink:light-dark(#08665b,#3fd0bd);--amb-ink:light-dark(#7a5000,#f5b83d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
 button,select,input,textarea{font:inherit;color:inherit}
 .app{display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100%}
-header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px max(2vw,16px,env(safe-area-inset-right,0px)) 12px max(2vw,16px,env(safe-area-inset-left,0px));padding-top:calc(12px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line)}
+header{grid-column:1/-1;display:flex;flex-wrap:nowrap;min-width:0;align-items:center;gap:10px 14px;padding:12px max(2vw,16px,env(safe-area-inset-right,0px)) 12px max(2vw,16px,env(safe-area-inset-left,0px));padding-top:calc(12px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em;margin-right:auto}
 .brand svg{width:30px;height:30px}
 .brand small{font-weight:600;font-size:13px;color:var(--slate);letter-spacing:0}
 .ctl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--slate)}
+header>*{flex:none}header .ctl{flex:0 1 auto;min-width:0}header .ctl select{min-width:72px;max-width:260px;text-overflow:ellipsis}
 select,input[type=text],textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px;min-height:38px}
 textarea{width:100%;min-height:90px;resize:vertical;line-height:1.45}
 .btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 12px;font-weight:700;font-size:13.5px;cursor:pointer;min-height:36px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .btn:hover{border-color:var(--ink)}
 .btn.pri{background:var(--pri);color:var(--on-pri);border-color:var(--pri)}
 .btn.sm{padding:4px 9px;min-height:30px;font-size:12.5px}
-.btn.warn{color:var(--red)}
-nav{border-right:1px solid var(--line);padding:12px 12px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.btn.warn{color:var(--red-ink)}
+#side{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
+.sidehead,.navbtn{display:none}
+#sideCtx{display:grid;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}#sideCtx[hidden]{display:none}#sideCtx .ctl{display:grid;gap:4px;font-weight:700}#sideCtx select{width:100%}
+nav{padding:12px 12px;display:flex;flex-direction:column;gap:2px;overflow:auto;flex:1;min-height:0}
 nav .sec{font-size:12px;color:var(--slate);font-weight:700;padding:12px 12px 4px}
 nav a{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:8px;color:var(--slate);text-decoration:none;font-weight:700;font-size:14px}
 nav a:hover{color:var(--ink);background:var(--panel)}
@@ -924,7 +929,7 @@ h3{font-size:15px;margin:0 0 6px}
 .heat .u{font-weight:700;padding:8px 6px 8px 0;display:flex;align-items:center;white-space:nowrap}
 .cell{border-radius:5px;padding:9px 4px;text-align:center;font-weight:800;cursor:pointer;border:0;font-size:12.5px;font-variant-numeric:tabular-nums}
 .cell.na{background:var(--panel);color:var(--grey);cursor:default;font-weight:600}
-.lo{background:var(--redbg);color:var(--red)}.mid{background:var(--ambbg);color:var(--amb)}.hi{background:var(--tealbg);color:var(--teal)}
+.lo{background:var(--redbg);color:light-dark(#a8262b,#ff8a8d)}.mid{background:var(--ambbg);color:light-dark(#7a5000,#f5b83d)}.hi{background:var(--tealbg);color:light-dark(#08665b,#3fd0bd)}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--slate);margin-top:10px}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .fig{position:relative;min-height:320px}
@@ -939,7 +944,7 @@ th{text-align:left;font-size:12.5px;color:var(--slate);font-weight:700;padding:8
 td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}
-.q-mastery{background:var(--tealbg);color:var(--teal)}.q-doubt{background:light-dark(#e6ebff,#1d2546);color:var(--blue)}.q-mis{background:var(--redbg);color:var(--red)}.q-un{background:var(--panel);color:var(--slate)}
+.q-mastery{background:var(--tealbg);color:var(--teal-ink)}.q-doubt{background:light-dark(#e6ebff,#1d2546);color:var(--blue)}.q-mis{background:var(--redbg);color:var(--red-ink)}.q-un{background:var(--panel);color:var(--slate)}
 .dots{display:flex;gap:4px;flex-wrap:wrap}
 .dot{width:14px;height:14px;border-radius:4px}
 .lvl{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
@@ -949,14 +954,14 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600}
 .chip.x{padding-right:4px}
 .chip button{border:0;background:var(--panel);border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:12px;line-height:1}
-.chip.warn{border-color:var(--red);color:var(--red)}
+.chip.warn{border-color:var(--red);color:var(--red-ink)}
 .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .col{background:var(--panel);border-radius:10px;padding:10px;min-height:120px}
 .col h3{font-size:13px;margin:2px 4px 10px;color:var(--slate);display:flex;justify-content:space-between}
 .iv{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;font-size:13.5px}
 .iv b{display:block;font-size:14px}
 .iv .meta{color:var(--slate);font-size:12.5px;margin:3px 0 8px}
-.gain{color:var(--teal);font-weight:800}
+.gain{color:var(--teal-ink);font-weight:800}
 .quiz{max-width:660px}
 .qtext{font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.3;margin:6px 0 14px}
 .opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-weight:600;font-size:15px}
@@ -966,7 +971,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .progress{height:6px;background:var(--panel);border-radius:3px;overflow:hidden;margin-bottom:6px}
 .progress div{height:100%;background:var(--pri)}
 .matrix td,.matrix th{text-align:center}.matrix td:first-child,.matrix th:first-child{text-align:left}
-.ok{color:var(--teal);font-weight:800}.no{color:var(--grey)}
+.ok{color:var(--teal-ink);font-weight:800}.no{color:var(--grey)}
 .badges{display:flex;flex-wrap:wrap;gap:8px}
 .badge{border:1.5px solid var(--line);border-radius:9px;padding:8px 12px;font-weight:800;cursor:pointer;background:var(--bg)}
 .badge.on{border-color:var(--pri);background:var(--pri);color:var(--on-pri)}
@@ -993,7 +998,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .qcard:first-of-type{border-top:0;padding-top:4px}
 .clients{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .proj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
-.proj.cur b{color:var(--teal)}
+.proj.cur b{color:var(--teal-ink)}
 .lessonbody{white-space:pre-wrap;font-size:16px;line-height:1.6;max-width:68ch;margin:6px 0 16px}
 .tlist td:not(:first-child):not(:nth-child(2)){text-align:center}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink);vertical-align:-3px}
@@ -1029,10 +1034,32 @@ details.faq p{margin:6px 0 0;color:var(--slate);font-size:14px;max-width:72ch}
 #tour .tbtns{display:flex;gap:8px;align-items:center}
 #tour .tbtns .sp{margin-right:auto}
 @media (prefers-reduced-motion:reduce){#tour .spot,#tour .tcard{transition:none}}
-@media(max-width:760px){#tour .tcard{left:16px!important;right:16px;width:auto;top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom,0px))}.help-hero{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:1180px){.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:980px){.grid2,.grid2e{grid-template-columns:minmax(0,1fr)}.grid2>.card+.card,.grid2e>.card+.card{margin-top:0}}
-@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}nav{flex-direction:row;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px;overflow-x:auto}nav a{white-space:nowrap;padding:8px 10px;flex:none}nav .foot,nav .sec{display:none}.board{grid-template-columns:minmax(0,1fr)}.brand small{display:none}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#tour .tcard{left:16px!important;right:16px;width:auto;top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
+/* Responsive shell. Smaller laptops and iPad landscape (1024-1439px): narrower sidebar. Below 1024px: slide-out menu, one-line header. */
+@media(max-width:1439.98px){.app{grid-template-columns:200px minmax(0,1fr)}nav{padding:10px 8px}nav a{padding:7px 9px;gap:8px;font-size:13.5px}nav .sec{padding:10px 9px 4px}nav .foot{padding:10px 9px}header{gap:8px 10px}.brand small{display:none}header .ctl select{max-width:200px}}
+@media(max-width:1279.98px){header .ctl .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+@media(max-width:1023.98px){
+.app{grid-template-columns:minmax(0,1fr)}
+header{gap:6px;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px}
+.navbtn{display:inline-flex;min-height:38px;min-width:40px;justify-content:center}.navbtn svg{width:20px;height:20px}
+.brand{font-size:18px;gap:8px;margin-right:auto;min-width:0}.brand svg{width:26px;height:26px}
+header .ctl select{max-width:28vw;padding-inline:8px 4px}
+#helpBtn .hlbl,#userNm{display:none}#helpBtn,#bellBtn,#userBtn{min-height:38px;min-width:38px;justify-content:center}
+#side{position:fixed;z-index:80;top:0;bottom:0;left:0;width:min(300px,86vw);background:var(--bg);border-right:1px solid var(--line);box-shadow:8px 0 32px rgba(0,0,0,.22);transform:translateX(-105%);visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px)}
+.app.navopen #side{transform:none;visibility:visible;transition:transform .22s ease}
+.sidehead{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}.sidehead button{min-width:38px;min-height:38px;font-size:20px;justify-content:center}
+nav a{padding:10px 12px;font-size:14.5px}
+#scrim{position:fixed;inset:0;z-index:75;background:rgba(10,14,20,.45)}
+}
+@media(max-width:1023.98px) and (prefers-reduced-motion:reduce){#side,.app.navopen #side{transition:none}}
+/* Page layouts follow the width the page actually has (#main gets w-* classes from a ResizeObserver), not the window. */
+#main.w-lt900 .pipe{grid-template-columns:repeat(3,minmax(0,1fr))}
+#main.w-lt720 .grid2,#main.w-lt720 .grid2e{grid-template-columns:minmax(0,1fr)}
+#main.w-lt640 .help-hero{grid-template-columns:minmax(0,1fr)}
+#main.w-lt560 .board{grid-template-columns:minmax(0,1fr)}
+#main.w-lt560 .pipe{grid-template-columns:repeat(2,minmax(0,1fr))}
+#main.w-lt560 table{font-size:13px}#main.w-lt560 th,#main.w-lt560 td{padding:7px 4px}
+#main.w-lt560 .stack thead{display:none}#main.w-lt560 .stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}#main.w-lt560 .stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}#main.w-lt560 .stack td::before{content:attr(data-l);color:var(--slate);font-size:12.5px}
 @media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--slate);font-size:12.5px}}
 /* ---------- v2: accounts, documents, sharing, notices ---------- */
 [hidden]{display:none!important}
@@ -1059,8 +1086,8 @@ input[type=email],input[type=password],input[type=number],input[type=search],inp
 .authcard h1{font-size:26px}
 .authcard .stackf input:not([type=checkbox]){width:100%}
 .btn.big{min-height:44px;font-size:15px;justify-content:center}
-.amsg{background:var(--redbg);color:var(--red);border-radius:9px;padding:9px 12px;font-weight:600;font-size:14px;margin:0 0 12px}
-.amsg.ok{background:var(--tealbg);color:var(--teal)}
+.amsg{background:var(--redbg);color:var(--red-ink);border-radius:9px;padding:9px 12px;font-weight:600;font-size:14px;margin:0 0 12px}
+.amsg.ok{background:var(--tealbg);color:var(--teal-ink)}
 .alinks{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:13.5px}
 .linkbtn{border:0;background:none;padding:0;color:inherit;cursor:pointer;text-align:left;font:inherit}
 .linkbtn:hover b{text-decoration:underline}
@@ -1095,7 +1122,7 @@ dialog#dlg::backdrop{background:rgba(10,14,20,.55)}
 .toast.bad{background:var(--red);color:#fff}
 .code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--panel);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
 .loading{padding:40px;text-align:center;color:var(--slate)}
-@media(max-width:760px){#userNm{display:none}.row2{grid-template-columns:minmax(0,1fr)}#dlgBody{padding:16px}}
+@media(max-width:760px){.row2{grid-template-columns:minmax(0,1fr)}#dlgBody{padding:16px}}
 a.btn{color:var(--ink)}a.btn.pri{color:var(--on-pri)}
 .stackf .checks label,.stackf .pick label{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:600;font-size:13.5px}
 /* knowledge graph (v2.2) */
@@ -1147,15 +1174,17 @@ a.btn{color:var(--ink)}a.btn.pri{color:var(--on-pri)}
 <div id="auth" hidden></div>
 <div class="app" hidden>
 <header>
+  <button class="btn sm iconb navbtn" id="navBtn" type="button" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#101418"/><rect x="6" y="18" width="4" height="8" rx="1" fill="#ffd84a"/><rect x="12" y="13" width="4" height="13" rx="1" fill="#ffd84a"/><rect x="18" y="9" width="4" height="17" rx="1" fill="#ffd84a"/><rect x="24" y="5" width="2.5" height="21" rx="1" fill="#fff"/></svg>Muster <small>Human readiness platform</small></div>
-  <label class="ctl" for="cliSel">Client <select id="cliSel"></select></label>
-  <label class="ctl" for="prjSel">Project <select id="prjSel"></select></label>
-  <label class="ctl" for="roleSel" id="roleWrap">View as <select id="roleSel"></select></label>
-  <button class="btn sm" id="helpBtn" type="button" aria-label="Help and tour">? Help</button>
+  <label class="ctl" for="cliSel"><span class="lbl">Client</span> <select id="cliSel"></select></label>
+  <label class="ctl" for="prjSel"><span class="lbl">Project</span> <select id="prjSel"></select></label>
+  <label class="ctl" for="roleSel" id="roleWrap"><span class="lbl">View as</span> <select id="roleSel"></select></label>
+  <button class="btn sm" id="helpBtn" type="button" aria-label="Help and tour">?<span class="hlbl">&nbsp;Help</span></button>
   <div class="hwrap"><button class="btn sm iconb" id="bellBtn" type="button" aria-label="Notifications" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bdg" id="bellN" hidden>0</span></button><div class="pop" id="notePanel" hidden></div></div>
   <div class="hwrap"><button class="btn sm" id="userBtn" type="button" aria-haspopup="true"><span class="av" id="userAv"></span><span id="userNm"></span></button><div class="pop menu" id="userMenu" hidden><div class="mhead" id="userHead"></div><a href="#account">My account</a><a href="#help">Help &amp; tour</a><button type="button" data-act="logout">Sign out</button><div class="tp" id="themeMenu"></div></div></div>
 </header>
-<nav id="nav"></nav>
+<div id="side"><div class="sidehead"><b>Menu</b><button class="btn sm" id="navClose" type="button" aria-label="Close menu">&times;</button></div><div id="sideCtx" hidden></div><nav id="nav" aria-label="Main"></nav></div>
+<div id="scrim" hidden></div>
 <main id="main"></main>
 </div>
 <div id="tour" hidden><div class="spot"></div><div class="tcard" role="dialog" aria-modal="true" aria-labelledby="tourTitle"><div class="tstep" id="tourStep"></div><div class="tbar"><div id="tourBar"></div></div><h3 id="tourTitle"></h3><p id="tourText"></p><div class="tbtns"><button class="btn sm sp" type="button" id="tourSkip">Skip tour</button><button class="btn sm" type="button" id="tourBack">Back</button><button class="btn sm pri" type="button" id="tourNext">Next</button></div></div></div>
@@ -1346,6 +1375,7 @@ const QC={mastery:'var(--teal)',doubt:'var(--blue)',mis:'var(--red)',un:'var(--g
 const QCLS={mastery:'q-mastery',doubt:'q-doubt',mis:'q-mis',un:'q-un'};
 const tone=p=>p>=80?'hi':p>=55?'mid':'lo';
 const toneCol=p=>p>=80?'var(--teal)':p>=55?'var(--amb)':'var(--red)';
+const toneInk=p=>p>=80?'var(--teal-ink)':p>=55?'var(--amb-ink)':'var(--red-ink)';
 const checkQs=t=>t.quiz.map(q=>({skill:q[0],q:q[1],opts:q[2],a:q[3]}));
 
 function compute(pr=P()){
@@ -1449,7 +1479,7 @@ function pDashboard(D){
   return `${welcomeBanner()}<h1>${ESC(title)}</h1><p class="sub">${ESC(clientOf(D.pr).name)} \u00b7 ${ESC(D.pr.name)}${D.t.mission?' \u00b7 '+ESC(D.t.mission):''} \u00b7 ${D.people.length} people across ${D.t.units.length} units.</p>
   <div class="kpis"><div class="kpi hero"><b>${D.overall}%</b><span>Skills at target proficiency</span></div>
   <div class="kpi"><b>${Math.round(100*qc.mastery/Math.max(1,D.pairs.length))}%</b><span>Mastery: right and sure</span></div>
-  <div class="kpi"><b style="color:var(--red)">${qc.mis}</b><span>Misinformed: sure but wrong</span></div>
+  <div class="kpi"><b style="color:var(--red-ink)">${qc.mis}</b><span>Misinformed: sure but wrong</span></div>
   <div class="kpi"><b>${D.gaps.length}</b><span>Unit-skill gaps under 80%</span></div>
   <div class="kpi"><b>${open}</b><span>Remediations in flight</span></div></div>
   <div class="grid2"><div class="card"><h2>Readiness board</h2><p class="hint">Share of people in each unit who meet their role\u2019s target on each skill.</p>${heatHTML(D)}</div>
@@ -1553,7 +1583,7 @@ function pGraph(D){
   const t=D.t;const pr=D.pr;
   const doms=[...new Set(t.skills.map(s=>s.dom))];
   const rows=doms.map(d=>{const sk=t.skills.filter(s=>s.dom===d);return sk.map((s,i)=>{const v=D.cell('all',s.id);const src=pr.assets.filter(a=>a.skills.includes(s.id));const ls=pr.lessons.filter(l=>l.skill===s.id);const outs=pr.outcomes.filter(o=>o.skills.includes(s.id));const roles=t.roles.filter(r=>r.req[s.id]);
-    return `<tr><td data-l="Domain">${i===0?`<b>${ESC(d)}</b>`:''}</td><td data-l="Skill"><b>${ESC(s.name)}</b></td><td class="num" data-l="Ready">${v===null?'<span class="no">not required</span>':`<b style="color:${toneCol(v)}">${v}%</b>`}</td><td data-l="Outcomes">${outs.length}</td><td data-l="Roles">${roles.map(r=>ESC(r.name)).join(', ')||'\u2014'}</td><td data-l="Sources"><div class="chips">${src.map(a=>`<span class="chip">${ESC(a.kind)}</span>`).join('')}${ls.map(l=>`<span class="chip">${l.published?'Lesson':'Draft'}</span>`).join('')}${roles.length&&!src.length&&!ls.length?'<span class="chip warn">No content</span>':''}</div></td></tr>`}).join('')}).join('');
+    return `<tr><td data-l="Domain">${i===0?`<b>${ESC(d)}</b>`:''}</td><td data-l="Skill"><b>${ESC(s.name)}</b></td><td class="num" data-l="Ready">${v===null?'<span class="no">not required</span>':`<b style="color:${toneInk(v)}">${v}%</b>`}</td><td data-l="Outcomes">${outs.length}</td><td data-l="Roles">${roles.map(r=>ESC(r.name)).join(', ')||'\u2014'}</td><td data-l="Sources"><div class="chips">${src.map(a=>`<span class="chip">${ESC(a.kind)}</span>`).join('')}${ls.map(l=>`<span class="chip">${l.published?'Lesson':'Draft'}</span>`).join('')}${roles.length&&!src.length&&!ls.length?'<span class="chip warn">No content</span>':''}</div></td></tr>`}).join('')}).join('');
   return `<h1>Knowledge graph: ${t.skills.length} skills in ${doms.length} domains.</h1><p class="sub">Every source, lesson and outcome is mapped to a taxonomy of domains and skills, and to the duty positions that need them. This is what the readiness model is built on.</p>
   <div class="card"><h2>Duty positions and the skills they need</h2><p class="hint">Each line links a duty position to a required skill. Thicker lines mean a higher target level; colour shows how many people are at target. Hover a position or skill to trace its links.</p><div class="fig" id="mapFig"></div><div class="legend"><span><i style="background:var(--teal)"></i>80%+ ready</span><span><i style="background:var(--amb)"></i>55\u201379%</span><span><i style="background:var(--red)"></i>Below 55%</span><span>Bars: share of people at target on each skill</span></div></div>
   <div class="card"><h2>Taxonomy</h2><div class="scroll"><table class="stack"><thead><tr><th>Domain</th><th>Skill</th><th class="num">Ready</th><th>Outcomes</th><th>Duty positions</th><th>Sources</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
@@ -1636,7 +1666,7 @@ function pMeasure(D){
   const units=D.t.units;const u=units.includes(S.unit)?S.unit:units[0];
   const ps=D.people.filter(p=>p.unit===u);
   const rows=ps.map(p=>{const v=Object.entries(p.scores);const qc={mastery:0,doubt:0,mis:0,un:0};v.forEach(([,x])=>qc[x.q]++);
-    return `<tr><td data-l="Name"><b>${ESC(p.name)}</b></td><td data-l="Role">${ESC(p.role.name)}</td><td class="num" data-l="Ready"><b style="color:${toneCol(p.ready)}">${p.ready}%</b></td><td data-l="Skills"><div class="dots">${v.map(([sid,x])=>`<span class="dot" style="background:${QC[x.q]}" title="${ESC(skillName(D.t,sid))}: ${QN[x.q]}, proficiency ${x.p}/${x.target}"></span>`).join('')}</div></td><td data-l="Profile">${['mis','un','doubt'].filter(q=>qc[q]).map(q=>`<span class="pill ${QCLS[q]}">${qc[q]} ${QN[q]}</span>`).join(' ')||'<span class="pill q-mastery">All mastery</span>'}</td></tr>`}).join('');
+    return `<tr><td data-l="Name"><b>${ESC(p.name)}</b></td><td data-l="Role">${ESC(p.role.name)}</td><td class="num" data-l="Ready"><b style="color:${toneInk(p.ready)}">${p.ready}%</b></td><td data-l="Skills"><div class="dots">${v.map(([sid,x])=>`<span class="dot" style="background:${QC[x.q]}" title="${ESC(skillName(D.t,sid))}: ${QN[x.q]}, proficiency ${x.p}/${x.target}"></span>`).join('')}</div></td><td data-l="Profile">${['mis','un','doubt'].filter(q=>qc[q]).map(q=>`<span class="pill ${QCLS[q]}">${qc[q]} ${QN[q]}</span>`).join(' ')||'<span class="pill q-mastery">All mastery</span>'}</td></tr>`}).join('');
   return `<h1>Assess: ${ESC(u)} is ${D.unitScore(u)}% ready.</h1><p class="sub">Ongoing assessment of knowledge, confidence and proficiency for every person, scored against their duty position \u2014 competency, not completion.</p>
   <div class="card"><div class="row-form" style="justify-content:space-between;margin-bottom:6px"><h2>Team roster</h2><label class="ctl" for="unitSel">Unit <select id="unitSel">${units.map(x=>`<option ${x===u?'selected':''}>${ESC(x)}</option>`).join('')}</select></label></div>
   <div class="legend" style="margin:0 0 8px">${Object.keys(QN).map(q=>`<span><i style="background:${QC[q]}"></i>${QN[q]}</span>`).join('')}</div>
@@ -1661,7 +1691,7 @@ function quizHTML(D){
 function pIntervene(D){
   const ivs=D.pr.ivs;
   const gapRows=D.gaps.slice(0,12).map((g,ix)=>{const f=FIX[g.why];const has=ivs.some(i=>i.unit===g.unit&&i.skill===g.skill.id&&i.status!=='done');
-    return `<tr><td data-l="Unit"><b>${ESC(g.unit)}</b></td><td data-l="Skill">${ESC(g.skill.name)}</td><td class="num" data-l="At target"><b style="color:${toneCol(g.pct)}">${g.pct}%</b> <span class="hint">${g.people-g.miss}/${g.people}</span></td><td data-l="Why"><span class="pill ${QCLS[g.why]}">${QN[g.why]}</span><div class="hint" style="margin:3px 0 0;max-width:34ch">${f.why}</div></td><td data-l="Recommended">${f.label}</td><td data-l="">${has?'<span class="hint">Planned</span>':`<button class="btn sm pri" type="button" data-act="assign" data-ix="${ix}">Assign</button>`}</td></tr>`}).join('');
+    return `<tr><td data-l="Unit"><b>${ESC(g.unit)}</b></td><td data-l="Skill">${ESC(g.skill.name)}</td><td class="num" data-l="At target"><b style="color:${toneInk(g.pct)}">${g.pct}%</b> <span class="hint">${g.people-g.miss}/${g.people}</span></td><td data-l="Why"><span class="pill ${QCLS[g.why]}">${QN[g.why]}</span><div class="hint" style="margin:3px 0 0;max-width:34ch">${f.why}</div></td><td data-l="Recommended">${f.label}</td><td data-l="">${has?'<span class="hint">Planned</span>':`<button class="btn sm pri" type="button" data-act="assign" data-ix="${ix}">Assign</button>`}</td></tr>`}).join('');
   const col=(st,title)=>{const list=ivs.filter(i=>i.status===st);return `<div class="col"><h3><span>${title}</span><span>${list.length}</span></h3>${list.map(iv=>`<div class="iv"><b>${ESC(TYPE_NAME[iv.type])}: ${ESC(skillName(D.t,iv.skill))}</b><div class="meta">${ESC(iv.unit)} \u00b7 Owner ${ESC(iv.owner)} \u00b7 Due ${ESC(iv.due)}${iv.gain!=null?` \u00b7 <span class="gain">+${iv.gain} pts at target</span>`:''}</div>${st==='planned'?`<button class="btn sm" data-act="ivgo" data-id="${iv.id}" type="button">Start</button> <button class="btn sm" data-act="ivdel" data-id="${iv.id}" type="button">Remove</button>`:st==='active'?`<button class="btn sm pri" data-act="ivdone" data-id="${iv.id}" type="button">Mark complete</button>`:''}</div>`).join('')||'<div class="empty">None</div>'}</div>`};
   return `<h1>Remediate: ${D.gaps.length} gaps, ${D.gaps.filter(g=>g.why==='mis').length} driven by misinformation.</h1><p class="sub">Muster finds where each gap is and why it exists, then recommends the fix that matches the cause. Completing a remediation re-measures the unit.</p>
   <div class="card"><h2>Gaps ranked by risk</h2><p class="hint">Misinformed gaps are weighted higher: confident errors cause operational failures.</p>${D.gaps.length?`<div class="scroll"><table class="stack"><thead><tr><th>Unit</th><th>Skill</th><th class="num">At target</th><th>Root cause</th><th>Recommended</th><th></th></tr></thead><tbody>${gapRows}</tbody></table></div>`:'<div class="empty">No gaps under 80%. Raise targets in Outcomes & roles to stretch the force.</div>'}</div>
@@ -1698,8 +1728,8 @@ function pAnalytics(D){
   <div class="card"><h2>Domain proficiency</h2><p class="hint">Average proficiency score (0\u2013100) across each knowledge domain.</p><div class="bars">${doms.map(([d,v])=>`<div class="row"><span>${ESC(d)}</span><div class="track"><div class="fill" style="width:${v}%;background:${toneCol(v)}"></div></div><span class="v">${v}</span></div>`).join('')}</div></div></div>
   <div class="card mt"><h2>Most-missed questions</h2><p class="hint">Readiness check questions ranked by miss rate, with the answer distribution and who missed them.</p>${qcards}</div>
   <div class="card"><div class="row-form" style="justify-content:space-between;margin-bottom:6px"><h2>Instructor quality</h2><label class="ctl" for="instSel">Instructor <select id="instSel"><option value="all">All instructors</option>${inst.map(x=>`<option ${x.name===iu?'selected':''}>${ESC(x.name)}</option>`).join('')}</select></label></div>
-   <div class="scroll"><table class="stack"><thead><tr><th>Instructor</th><th>Unit</th><th class="num">Learners</th><th class="num">Avg score</th><th class="num">Response rate</th><th class="num">Unit readiness</th></tr></thead><tbody>${instShown.map(x=>`<tr><td data-l="Instructor"><b>${ESC(x.name)}</b></td><td data-l="Unit">${ESC(x.u)}</td><td class="num" data-l="Learners">${x.n}</td><td class="num" data-l="Avg score"><b style="color:${toneCol(x.score)}">${x.score}%</b></td><td class="num" data-l="Response rate">${x.rr}%</td><td class="num" data-l="Readiness">${x.ready}%</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="card"><h2>At-risk learners</h2><p class="hint">Under 50% ready, or holding two or more confident misconceptions. Each gets a recommended remediation.</p>${risk.length?`<div class="scroll"><table class="stack"><thead><tr><th>Learner</th><th>Unit \u00b7 role</th><th class="num">Ready</th><th>Misinformed</th><th>Recommended</th><th></th></tr></thead><tbody>${risk.map(x=>{const w=x.worst;const f=w?FIX[w[1].q==='mastery'?'doubt':w[1].q]:null;const has=w&&D.pr.ivs.some(i=>i.unit===x.p.unit&&i.skill===w[0]&&i.status!=='done');return `<tr><td data-l="Learner"><b>${ESC(x.p.name)}</b></td><td data-l="Unit \u00b7 role">${ESC(x.p.unit)} \u00b7 ${ESC(x.p.role.name)}</td><td class="num" data-l="Ready"><b style="color:${toneCol(x.p.ready)}">${x.p.ready}%</b></td><td data-l="Misinformed">${x.mis}</td><td data-l="Recommended">${w?`${f.label}: ${ESC(skillName(t,w[0]))}`:'\u2014'}</td><td data-l="">${w?(has?'<span class="hint">Planned</span>':`<button class="btn sm pri" type="button" data-act="riskassign" data-u="${ESC(x.p.unit)}" data-s="${w[0]}" data-q="${w[1].q==='mastery'?'doubt':w[1].q}">Assign</button>`):''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No learners at risk.</div>'}</div>`;
+   <div class="scroll"><table class="stack"><thead><tr><th>Instructor</th><th>Unit</th><th class="num">Learners</th><th class="num">Avg score</th><th class="num">Response rate</th><th class="num">Unit readiness</th></tr></thead><tbody>${instShown.map(x=>`<tr><td data-l="Instructor"><b>${ESC(x.name)}</b></td><td data-l="Unit">${ESC(x.u)}</td><td class="num" data-l="Learners">${x.n}</td><td class="num" data-l="Avg score"><b style="color:${toneInk(x.score)}">${x.score}%</b></td><td class="num" data-l="Response rate">${x.rr}%</td><td class="num" data-l="Readiness">${x.ready}%</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h2>At-risk learners</h2><p class="hint">Under 50% ready, or holding two or more confident misconceptions. Each gets a recommended remediation.</p>${risk.length?`<div class="scroll"><table class="stack"><thead><tr><th>Learner</th><th>Unit \u00b7 role</th><th class="num">Ready</th><th>Misinformed</th><th>Recommended</th><th></th></tr></thead><tbody>${risk.map(x=>{const w=x.worst;const f=w?FIX[w[1].q==='mastery'?'doubt':w[1].q]:null;const has=w&&D.pr.ivs.some(i=>i.unit===x.p.unit&&i.skill===w[0]&&i.status!=='done');return `<tr><td data-l="Learner"><b>${ESC(x.p.name)}</b></td><td data-l="Unit \u00b7 role">${ESC(x.p.unit)} \u00b7 ${ESC(x.p.role.name)}</td><td class="num" data-l="Ready"><b style="color:${toneInk(x.p.ready)}">${x.p.ready}%</b></td><td data-l="Misinformed">${x.mis}</td><td data-l="Recommended">${w?`${f.label}: ${ESC(skillName(t,w[0]))}`:'\u2014'}</td><td data-l="">${w?(has?'<span class="hint">Planned</span>':`<button class="btn sm pri" type="button" data-act="riskassign" data-u="${ESC(x.p.unit)}" data-s="${w[0]}" data-q="${w[1].q==='mastery'?'doubt':w[1].q}">Assign</button>`):''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No learners at risk.</div>'}</div>`;
 }
 
 function taskState(pr,p,sid){const k=p.id+'|'+sid;if(k in pr.signoffs)return pr.signoffs[k];const v=p.scores[sid];return v.met?hash(k)%100<75:hash(k)%100<12}
@@ -1721,7 +1751,7 @@ function pTasks(D){
 function pWorkspaceV1(){
   const cards=S.clients.map(c=>{const ps=S.projects.filter(p=>p.clientId===c.id);
     return `<div class="card" style="margin:0"><div class="row-form" style="justify-content:space-between"><h2>${ESC(c.name)}</h2><button class="btn sm warn" data-act="delclient" data-id="${c.id}" type="button">${delArm===c.id?'Confirm delete':'Delete'}</button></div><p class="hint">${ps.length} project${ps.length===1?'':'s'}</p>
-    ${ps.map(p=>{const D=compute(p);return `<div class="proj ${p.id===S.cur?'cur':''}"><div><b>${ESC(p.name)}</b><div class="hint" style="margin:0">${TEMPLATES[p.tpl].label} \u00b7 ${D.people.length} people \u00b7 <b style="color:${toneCol(D.overall)}">${D.overall}% ready</b></div></div><div class="row-form"><button class="btn sm" data-act="members" data-id="${p.id}" type="button">Members (${p.members.length})</button>${p.id===S.cur?'<span class="pill q-mastery">Open</span>':`<button class="btn sm" data-act="open" data-id="${p.id}" type="button">Open</button>`}<button class="btn sm warn" data-act="delproj" data-id="${p.id}" type="button">${delArm===p.id?'Confirm':'Delete'}</button></div></div>`}).join('')||'<div class="empty">No projects yet.</div>'}</div>`}).join('');
+    ${ps.map(p=>{const D=compute(p);return `<div class="proj ${p.id===S.cur?'cur':''}"><div><b>${ESC(p.name)}</b><div class="hint" style="margin:0">${TEMPLATES[p.tpl].label} \u00b7 ${D.people.length} people \u00b7 <b style="color:${toneInk(D.overall)}">${D.overall}% ready</b></div></div><div class="row-form"><button class="btn sm" data-act="members" data-id="${p.id}" type="button">Members (${p.members.length})</button>${p.id===S.cur?'<span class="pill q-mastery">Open</span>':`<button class="btn sm" data-act="open" data-id="${p.id}" type="button">Open</button>`}<button class="btn sm warn" data-act="delproj" data-id="${p.id}" type="button">${delArm===p.id?'Confirm':'Delete'}</button></div></div>`}).join('')||'<div class="empty">No projects yet.</div>'}</div>`}).join('');
   return `<h1>Clients & projects: ${S.clients.length} client${S.clients.length===1?'':'s'}, ${S.projects.length} readiness program${S.projects.length===1?'':'s'}.</h1><p class="sub">Each client has its own projects, and each project keeps separate outcomes, skills, documents, lessons, assessments and remediation. Use Members to choose who works on each project.</p>
   <div class="grid2e"><div class="card"><h2>Add a client</h2><form class="row-form" id="clientForm"><input type="text" id="cName" placeholder="Client name" required style="flex:1 1 200px"><input type="text" id="cProj" placeholder="First project (optional, starts blank)" style="flex:1 1 200px"><button class="btn pri" type="submit">Add client</button></form></div>
   <div class="card"><h2>Add a project</h2><form class="stackf" id="projForm"><div class="row-form"><select id="pClient" aria-label="Client">${S.clients.map(c=>`<option value="${c.id}" ${P()&&c.id===P().clientId?'selected':''}>${ESC(c.name)}</option>`).join('')}</select><select id="pTpl" aria-label="Starting template">${Object.entries(TEMPLATES).map(([k,t])=>`<option value="${k}" ${k==='blank'?'selected':''}>${k==='blank'?'Blank project: start from scratch':t.label+' template'}</option>`).join('')}</select></div><input type="text" id="pName" placeholder="Project name, e.g. Q2 recertification" required><div><button class="btn pri" type="submit" ${S.clients.length?'':'disabled'}>Create and open</button>${S.clients.length?'':' <span class="hint">Add a client first.</span>'}</div></form></div></div>
@@ -1769,6 +1799,7 @@ const FAQ=[['Where do I start?','Pick a client and project in the header, then f
  ['Is the quiz written by AI?','No. Muster builds each quiz itself: every key fact becomes one question, and the other facts\u2019 answers become the wrong choices. Key facts come from you, or are drafted by Content Curator and approved by you.'],
  ['How do I turn a document into training?','Open Curate content, pick a project document (Word, PDF, PowerPoint, Excel, text or Markdown) and select Curate. Muster splits it into sections, matches them to your skills and drafts lessons, key facts, check questions, misconceptions and practice tasks. Review each item, approve what is right, then add it to the project and create a formatted training document.'],
  ['Does Content Curator send my documents to an AI service?','Only if your administrator added an AI key and turned Curator on for your client. Text with Social Security numbers, card numbers, CUI or classification markings is never sent; Muster drafts those locally instead. Without a key, Curator drafts with built-in rules.'],
+ ['Can I use Muster on an iPad or phone?','Yes. Below 1024 pixels wide (iPad portrait and phones) the menu moves behind the \u2630 button at the top left; tap it to open the menu, and tap a page, the \u00d7 button, outside the menu or Escape to close it. On phones the Client, Project and View as lists are at the top of that menu. On iPad landscape and smaller laptops the sidebar is narrower. Pages rearrange to fit the space they have.'],
  ['What is the avatar interviewer?','An optional AI avatar on Capture knowledge that asks the expert interview questions out loud, one at a time, and drafts each answer into the form. Nothing is saved until you review and approve it. Transcripts are text only; audio is never stored.']];
 function pHelp(D){
   const L=S.role==='learner';
@@ -1825,7 +1856,7 @@ const tourEl=document.getElementById('tour'),spot=tourEl.querySelector('.spot'),
 let tour=null;
 const tourSteps=()=>(S.role==='learner'?TOUR_LEARNER:TOUR_ADMIN).filter(s=>!s[0]||allowed().includes(s[0]));
 function startTour(){quizRun=null;tour={i:0,steps:tourSteps()};tourEl.hidden=false;showStep()}
-function endTour(){tour=null;tourEl.hidden=true;if(!S.toured){S.toured=true;api('setPref',{toured:true}).catch(()=>{})}render()}
+function endTour(){tour=null;tourEl.hidden=true;setDrawer(false);if(!S.toured){S.toured=true;api('setPref',{toured:true}).catch(()=>{})}render()}
 function showStep(){
   const st=tour.steps[tour.i];const [pg,sel,title,text]=st;
   if(pg&&page!==pg){location.hash=pg;setTimeout(showStep,80);return}
@@ -1836,6 +1867,9 @@ function showStep(){
   document.getElementById('tourNext').textContent=tour.i===tour.steps.length-1?'Finish':'Next';
   const el=sel&&document.querySelector(sel);
   if(el&&el.closest('main'))el.scrollIntoView({block:'center',behavior:'instant'});
+  const wantSide=!!(el&&el.closest('#side'));
+  if(mqDrawer.matches&&wantSide!==drawerOpen()){setDrawer(wantSide);sideEl.style.transition='none';sideEl.offsetWidth;sideEl.style.transition=''}
+  if(el&&el.closest('#side'))el.scrollIntoView({block:'nearest',behavior:'instant'});
   placeTour(el);document.getElementById('tourNext').focus();
 }
 function placeTour(el){
@@ -1861,6 +1895,26 @@ window.addEventListener('resize',reTour);
 /* ---------- render & events ---------- */
 const main=document.getElementById('main'),nav=document.getElementById('nav');
 const cliSel=document.getElementById('cliSel'),prjSel=document.getElementById('prjSel');
+const shellEl=document.querySelector('.app'),sideEl=document.getElementById('side'),navBtn=document.getElementById('navBtn'),scrim=document.getElementById('scrim'),sideCtx=document.getElementById('sideCtx'),hdr=document.querySelector('.app header');
+const mqDrawer=matchMedia('(max-width:1023.98px)'),mqCtx=matchMedia('(max-width:639.98px)');
+const hdrCtls=[...hdr.querySelectorAll('.ctl')];
+function placeCtx(){const inSide=mqCtx.matches;if(inSide){hdrCtls.forEach(c=>sideCtx.appendChild(c))}else{const at=document.getElementById('helpBtn');hdrCtls.forEach(c=>hdr.insertBefore(c,at))}sideCtx.hidden=!inSide}
+function setDrawer(open,focus){const d=mqDrawer.matches,o=d&&!!open;shellEl.classList.toggle('navopen',o);navBtn.setAttribute('aria-expanded',String(o));navBtn.setAttribute('aria-label',o?'Close menu':'Open menu');sideEl.inert=d&&!o;scrim.hidden=!o;
+  if(d){sideEl.setAttribute('role','dialog');sideEl.setAttribute('aria-modal',o?'true':'false');sideEl.setAttribute('aria-label','Menu')}else{sideEl.removeAttribute('role');sideEl.removeAttribute('aria-modal');sideEl.removeAttribute('aria-label')}
+  if(o&&focus){const f=sideEl.querySelector('nav a.on')||sideEl.querySelector('nav a');if(f)f.focus()}if(!o&&focus&&d)navBtn.focus()}
+const drawerOpen=()=>shellEl.classList.contains('navopen');
+navBtn.addEventListener('click',()=>setDrawer(!drawerOpen(),true));
+document.getElementById('navClose').addEventListener('click',()=>setDrawer(false,true));
+scrim.addEventListener('click',()=>setDrawer(false,true));
+nav.addEventListener('click',e=>{if(e.target.closest('a'))setDrawer(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawerOpen()&&!tour){e.stopPropagation();setDrawer(false,true)}
+  if(e.key==='Tab'&&drawerOpen()){const f=[...sideEl.querySelectorAll('a[href],button:not([disabled]),select')].filter(x=>x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+const onShell=()=>{placeCtx();setDrawer(false)};
+mqDrawer.addEventListener('change',onShell);mqCtx.addEventListener('change',onShell);
+const WIDTHS=[900,720,640,560];
+const sizeMain=w=>{for(const b of WIDTHS)main.classList.toggle('w-lt'+b,w<b)};
+if(window.ResizeObserver)new ResizeObserver(en=>{for(const x of en)sizeMain(x.contentRect.width)}).observe(main);else{sizeMain(main.clientWidth);addEventListener('resize',()=>sizeMain(main.clientWidth))}
+onShell();
 let delArm=null;
 function render(){
   if(!S.me)return;
@@ -1880,7 +1934,10 @@ function render(){
   if(page==='dashboard'&&S.role!=='learner')drawQuad(D);
   if(page==='graph')drawMap(D);
   runHooks('render',page);
+  keyScroll();
 }
+/* a page with nothing focusable can still be scrolled with the keyboard */
+function keyScroll(){const f=main.querySelector('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])');if(f)main.removeAttribute('tabindex');else{main.tabIndex=0;main.setAttribute('aria-label','Page content')}}
 function switchProject(id){S.cur=id;S.unit=null;quizRun=null;editLesson=null;openLesson=null;persistLocal();render()}
 function route(){const parts=location.hash.slice(1).split('/');const h=parts[0];if(PAGES[h])page=h;
   if(h==='documents'&&parts.length>1){if(S.projects.some(p=>p.id===parts[1])&&parts[1]!==S.cur){S.cur=parts[1];S.unit=null;persistLocal()}if(parts[2]){const id=parts[2];setTimeout(()=>openDoc(id),0)}history.replaceState(null,'','#documents')}
@@ -2283,7 +2340,7 @@ function pWorkspace(){
     const all=S.projects.filter(p=>p.clientId===c.id);const cm=!q||c.name.toLowerCase().includes(q);
     const ps=cm?all:all.filter(p=>p.name.toLowerCase().includes(q));if(!cm&&!ps.length)return '';
     const rows=ps.map(p=>{const D=compute(p);const setup=needsSetup(D);const st=setup?setupSteps(D):null;const dn=st?st.filter(x=>x[1]).length:0;
-      return `<div class="proj ${p.id===S.cur?'cur':''}"><div style="min-width:0"><b>${ESC(p.name)}</b><div class="hint" style="margin:0">${ESC(tplName(p.tpl))} \u00b7 ${setup?`<span style="color:var(--amb);font-weight:700">Setup: ${dn} of ${st.length} steps</span>`:`${D.people.length} people \u00b7 <b style="color:${toneCol(D.overall)}">${D.overall}% ready</b>`} \u00b7 ${p.members.length} member${p.members.length===1?'':'s'}</div></div>
+      return `<div class="proj ${p.id===S.cur?'cur':''}"><div style="min-width:0"><b>${ESC(p.name)}</b><div class="hint" style="margin:0">${ESC(tplName(p.tpl))} \u00b7 ${setup?`<span style="color:var(--amb-ink);font-weight:700">Setup: ${dn} of ${st.length} steps</span>`:`${D.people.length} people \u00b7 <b style="color:${toneInk(D.overall)}">${D.overall}% ready</b>`} \u00b7 ${p.members.length} member${p.members.length===1?'':'s'}</div></div>
       <div class="row-form" style="flex-wrap:nowrap">${p.id===S.cur?'<span class="pill q-mastery">Open</span>':`<button class="btn sm" data-act="open" data-id="${p.id}" type="button">Open</button>`}<button class="btn sm" data-act="members" data-id="${p.id}" type="button">Members</button><button class="btn sm" data-act="projmanage" data-id="${p.id}" type="button">Manage</button></div></div>`}).join('');
     return `<div class="card" style="margin:0"><div class="row-form" style="justify-content:space-between;flex-wrap:nowrap"><div style="min-width:0"><h2 style="overflow-wrap:anywhere">${ESC(c.name)}</h2><p class="hint" style="margin:2px 0 0">${all.length} project${all.length===1?'':'s'}${ps.length<all.length?` \u00b7 ${ps.length} shown`:''}</p></div><button class="btn sm" data-act="clientmanage" data-id="${c.id}" type="button">Manage</button></div>
       <div class="mt">${rows||'<div class="empty" style="padding:14px">No projects yet. Add a blank one below.</div>'}</div>
