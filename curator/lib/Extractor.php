@@ -58,7 +58,7 @@ final class Extractor {
         if ($sx = self::dom($styles)) foreach ($sx->query('//w:style') as $st) {
             $id = $st->getAttributeNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main', 'styleId');
             $nm = strtolower((string)($sx->query('w:name/@w:val', $st)->item(0)?->nodeValue ?? ''));
-            if (preg_match('/^heading\s*(\d)/', $nm, $m)) $names[$id] = (int)$m[1]; elseif ($nm === 'title') $names[$id] = 1;
+            if (preg_match('/^heading\s*(\d)/', $nm, $m)) $names[$id] = (int)$m[1]; elseif ($nm === 'title') $names[$id] = -1;
         }
         $out = [];
         foreach ($x->query('//w:body/*') as $el) {
@@ -72,7 +72,8 @@ final class Extractor {
             $text = self::texts($x, './/w:t', $el); if ($text === '') continue;
             $style = (string)($x->query('./w:pPr/w:pStyle/@w:val', $el)->item(0)?->nodeValue ?? ''); $lvl = $names[$style] ?? 0;
             if (!$lvl && preg_match('/^heading(\d)$/i', $style, $m)) $lvl = (int)$m[1];
-            if (!$lvl && strcasecmp($style, 'Title') === 0) $lvl = 1;
+            if (!$lvl && strcasecmp($style, 'Title') === 0) $lvl = -1;
+            if ($lvl === -1) { $out[] = ['type' => 'heading', 'level' => 0, 'text' => $text, 'page' => 0, 'title' => true]; continue; }
             $isList = $x->query('./w:pPr/w:numPr', $el)->length > 0 || stripos($style, 'list') !== false;
             $out[] = $lvl ? ['type' => 'heading', 'level' => $lvl, 'text' => $text, 'page' => 0] : ['type' => $isList ? 'item' : 'para', 'level' => 0, 'text' => $text, 'page' => 0];
         }

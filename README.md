@@ -7,6 +7,21 @@ Version 2 is a **PHP application with an SQLite database**, adding user accounts
 
 ![Muster dashboard](screenshot.png)
 
+## What's new in v2.8: Content Curator (optional)
+**Readiness Engine → Curate content** turns unformatted documents into draft training mapped to your skills. It reads:
+- Word, PowerPoint, Excel, text, Markdown and CSV on the server;
+- PDF in the browser, with pdf.js.
+
+It splits the document into sections and suggests the skill each one teaches. It then drafts lessons, key facts, check questions, misconceptions and practice tasks, each citing its source page or section.
+- **Review.** Unit leaders review every item side by side with the source: *Drafted · not yet saved* → approve, edit or reject.
+- **Add approved lessons.** They land on *Build content* as **unpublished** drafts. Key facts feed the quiz generator, approved check questions are added to the quiz, and the source document is tagged with the skills.
+- **Publish training document.** Builds a formatted Word and/or PDF document and stores it as a skill-tagged project document.
+- **With an Anthropic key, Claude drafts.** Every item must be supported by the source text, and anything unsupported is dropped.
+- **Without a key, built-in rules draft.** Text with SSNs, card numbers, CUI or classification markings is never sent to AI.
+- **Turning it on.** Admins turn it on per client or project under **Administration → Content Curator**. The key is shared with the avatar interviewer and kept in `secrets.php` outside the web root.
+
+The module lives in `curator/`; delete the folder to remove it. See `curator/README.md`.
+
 ## What's new in v2.7: avatar interviewer (optional)
 An AI avatar (Jill, Kevin, Katie, Mike, or any you add) can run the **Guided SME interview** on *Capture knowledge* out loud. It asks the questions one at a time, with at most one follow-up each. It drafts each answer into the form, marked *not yet saved*. At the end it recaps, and the person edits and approves the answers before Muster's normal interview save runs.
 - Turn it on per client, with per-project overrides and a default avatar, under **Administration → Avatar interviewer**.
@@ -30,7 +45,7 @@ The module lives in `avatar/`; delete the folder to remove it. See `avatar/READM
 Clients & projects with industry templates (defense, life sciences, utilities, freight, and the **Federal Benefits Services Agency** with DevSecOps, IT Help Desk and Customer Service Call Center); readiness dashboard with unit × skill board and knowledge-vs-confidence quadrant; Readiness Engine pipeline; outcomes & roles; capture knowledge (real uploads plus guided SME interviews); knowledge graph; lesson editor with quizzes generated from key facts; assessments; remediation board; analytics; tasklists; learner experience; Help page with a guided Start Tour; security settings.
 
 ## Requirements
-PHP **8.1 or newer** with `pdo_sqlite` (standard on Hostinger). `openssl` and `fileinfo` are recommended.
+PHP **8.1 or newer** with `pdo_sqlite` (standard on Hostinger). `openssl` and `fileinfo` are recommended. Content Curator also uses `zip`, for Office files, and `curl`, for Claude. Both are standard on Hostinger.
 
 ## Deploy on Hostinger (Git auto-deploy)
 1. hPanel → **Advanced → PHP Configuration**: choose PHP 8.1+ and make sure `pdo_sqlite` is on.
@@ -42,15 +57,18 @@ PHP **8.1 or newer** with `pdo_sqlite` (standard on Hostinger). `openssl` and `f
 ### Where data lives
 Muster keeps `muster.db`, uploaded `files/` and `.app-key` in one data folder. By default it is created **beside** the web folder (`../muster-data`), so Git deployments never touch it and it is never reachable from the web. If that folder can't be created it falls back to `./data`, which is locked by `.htaccess` (and ignored by Git). To choose another place set the `MUSTER_DATA_DIR` environment variable. **Back up this folder** — it is your whole database and every uploaded file.
 
-### Avatar interviewer secrets
+### AI secrets (avatar interviewer and Content Curator)
 Copy `avatar/secrets.example.php` to `../muster-data/secrets.php`, next to `muster.db` and outside `public_html`, and add your keys:
 - `anthropic_key`
 - `elevenlabs_key` and the voice IDs
 
-Git deploys never touch that folder. Uploaded avatar portraits are also kept there, in `avatar/`.
+Content Curator uses the same `anthropic_key`. Git deploys never touch that folder. Uploaded avatar portraits are also kept there, in `avatar/`.
 
 ### Upload size
 `.user.ini` raises PHP's limits to 64 MB per file. Muster's own limit (default 50 MB) and the longest share-link lifetime are set under **Security & access**.
+
+## Editing index.php
+`index.php` is a PHP backend followed by the ASCII-only page. `python3 tools/build/muster_build.py split index.php src/` splits it into `backend.php` and `page.html`. `python3 tools/build/muster_build.py join src/ index.php` joins them back and runs `php -l`.
 
 ## Run locally
 ```
@@ -59,15 +77,15 @@ php -S 127.0.0.1:8000
 then open http://127.0.0.1:8000/.
 
 ## Design documents
-`docs/Design/` holds the design and specification set for v2.7 in Word and PDF: index, Software Requirements Specification, System Architecture Document, Software Design Document, Database Design and Data Dictionary, API and Interface Control Document, Security Design and NIST SP 800-53 mapping, Deployment and Operations Guide, Test Plan with traceability matrix, and a one-page overview.
+`docs/Design/` holds the design and specification set for v2.8 (including Content Curator) in Word and PDF: index, Software Requirements Specification, System Architecture Document, Software Design Document, Database Design and Data Dictionary, API and Interface Control Document, Security Design and NIST SP 800-53 mapping, Deployment and Operations Guide, Test Plan with traceability matrix, and a one-page overview.
 
 ## Training guide
-`docs/Training Guide/` holds the complete **Muster Training Guide** (v2.7) as Word and PDF, organized for administrators, unit leaders and learners, with screenshots of every page. Like `samples/`, the folder is blocked from web access by `.htaccess`.
+`docs/Training Guide/` holds the complete **Muster Training Guide** (v2.8) as Word and PDF, organized for administrators, unit leaders and learners, with screenshots of every page. Like `samples/`, the folder is blocked from web access by `.htaccess`.
 
 ## Previous version
 The browser-only demo (localStorage, no server) is kept at `legacy/muster-static.html`.
 
 ## Notes
-Sample clients, people and scores are simulated for demonstration. Quizzes are generated from the key facts you enter (no AI service is called). The SSO provider and impact-level settings are recorded preferences; connecting a real identity provider needs a separate integration.
+Sample clients, people and scores are simulated for demonstration. Quizzes are generated from key facts (no AI service writes them); key facts come from you or from Content Curator drafts you approve. The SSO provider and impact-level settings are recorded preferences; connecting a real identity provider needs a separate integration.
 
 © 2026 John H. Hinson III, PhD · NexaBridge AI

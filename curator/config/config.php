@@ -6,7 +6,7 @@ return [
     'max_text'        => 400000,   // characters kept from one document
     'max_sections'    => 60,
     'section_target'  => 3500,     // characters per section before splitting
-    'section_min'     => 280,      // smaller sections are merged into the next
+    'section_min'     => 200,      // smaller sections are merged into the next
     'max_pdf_pages'   => 300,
     'ai_max_tokens'   => 2200,
     'ai_timeout'      => 60,

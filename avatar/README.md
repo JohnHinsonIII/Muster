@@ -26,7 +26,7 @@ Copy `secrets.example.php` to one of these places. The first one found is used:
 3. `../muster-secrets.php`.
 
 Set these keys:
-- `anthropic_key` and `anthropic_model` (default `claude-sonnet-5-5`). Without a key, a built-in scripted interviewer runs instead.
+- `anthropic_key` and `anthropic_model` (default `claude-sonnet-5-5`). Without a key, a built-in scripted interviewer runs instead. The optional Content Curator module (`curator/`) reads the same key and model to draft training from documents.
 - `elevenlabs_key`.
 - `elevenlabs_voices`: voice IDs keyed by each avatar's *voice key*, plus `women` and `men` defaults.
 
