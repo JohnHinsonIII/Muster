@@ -1,0 +1,9 @@
+# Content Curator module. Only page assets (scripts, styles, vendor files) are public.
+Options -Indexes
+<FilesMatch "\.(php|md|txt|ini|log|py|sh)$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 404 /curator/(lib|api|admin/.*\.php|config|prompts)(/|$)
+<IfModule mod_mime.c>
+  AddType application/javascript .js
+</IfModule>

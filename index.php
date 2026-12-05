@@ -1,7 +1,7 @@
 <?php
 /**
  * ═══════════════════════════════════════════════════════════════════
- *  Muster — Human Readiness Platform  v2.7 (PHP + SQLite)
+ *  Muster — Human Readiness Platform  v2.8 (PHP + SQLite)
  *  Multi-client readiness programs, document sharing, e-mail notices,
  *  and user role management in ONE file.
  *  Developed by John H. Hinson III, PhD · NexaBridge AI
@@ -33,7 +33,7 @@ if (PHP_VERSION_ID < 80100 || !extension_loaded('pdo_sqlite')) {
 }
 
 const APP_NAME = 'Muster';
-const APP_VERSION = '2.7';
+const APP_VERSION = '2.8';
 const ROLES = ['admin' => 'Admin', 'leader' => 'Unit leader', 'learner' => 'Learner'];
 const BLOCKED_EXT = ['php','php3','php4','php5','php7','php8','phtml','phar','pht','phps','cgi','pl','py','rb','sh','bash','exe','dll','com','bat','cmd','msi','vbs','vbe','js','jse','mjs','wsf','wsh','ps1','psm1','scr','jar','htaccess','htpasswd','asp','aspx','jsp','shtml','svg','html','htm','xhtml','hta'];
 const INLINE_MIME = ['application/pdf','image/png','image/jpeg','image/gif','image/webp','text/plain','video/mp4','audio/mpeg'];
@@ -759,6 +759,7 @@ function api(string $action): never {
             ok(['items' => array_map(fn($r) => ['at' => iso((int)$r['ts']), 'user' => $r['user_name'], 'event' => $r['event'], 'detail' => $r['detail'], 'ip' => $r['ip']], $rows)]);
     }
     if (preg_match('/^av[A-Z]/', $action) && function_exists('avatar_api')) avatar_api($action, $body);   // optional avatar interviewer module
+    if (preg_match('/^cu[A-Z]/', $action) && function_exists('curator_api')) curator_api($action, $body);   // optional content curator module
     fail('Unknown action.', 404);
 }
 function docAudience(array $doc, bool $sharesOnly = false): array {
@@ -844,6 +845,7 @@ function handlePublicLink(): never {
 startSession();
 // Optional modules. The avatar interviewer lives in avatar/ and adds its own API actions, pages and one script tag.
 if (is_file(__DIR__ . '/avatar/avatar.php')) require __DIR__ . '/avatar/avatar.php';
+if (is_file(__DIR__ . '/curator/curator.php')) require __DIR__ . '/curator/curator.php';
 if (isset($_GET['api'])) { securityHeaders(); try { api(preg_replace('/[^A-Za-z]/', '', (string)$_GET['api'])); } catch (Throwable $e) { error_log('[Muster] ' . $e->getMessage()); fail('Something went wrong on the server. ' . ($e instanceof PDOException ? 'Database error.' : ''), 500); } }
 if (isset($_GET['dl'])) handleDownload();
 if (isset($_GET['s'])) handlePublicLink();
@@ -854,7 +856,7 @@ $raw = (string)file_get_contents(__FILE__);
 $mark = "\n__halt_" . "compiler();";
 $at = strrpos($raw, $mark);
 $page = $at === false ? '' : substr($raw, $at + strlen($mark));
-echo str_replace(['{{NONCE}}', '{{CSRF}}', '{{MODULES}}'], [$nonce, csrfToken(), function_exists('avatar_script_tag') ? avatar_script_tag($nonce) : ''], $page);
+echo str_replace(['{{NONCE}}', '{{CSRF}}', '{{MODULES}}'], [$nonce, csrfToken(), (function_exists('avatar_script_tag') ? avatar_script_tag($nonce) : '') . (function_exists('curator_script_tag') ? curator_script_tag($nonce) : '')], $page);
 exit;
 __halt_compiler();<!doctype html>
 <html lang="en" data-theme="light" data-palette="classic"><head><meta charset="utf-8">
@@ -1354,7 +1356,7 @@ function compute(pr=P()){
     for(let i=0;i<n;i++){
       const isYou=ui===0&&ri===Math.min(1,t.roles.length-1)&&i===0;
       const pid=SEED+u+r.id+i;const h=hash(pid);
-      const name=isYou?(S.me?S.me.name+' (you)':'You'):FIRST[h%FIRST.length]+' '+LAST[(h>>5)%LAST.length];
+      const name=isYou?(S.me?S.me.name+' (you)':'You'):FIRST[h%FIRST.length]+' '+LAST[(h>>>5)%LAST.length];
       const ability=(h%30)-12;const scores={};
       Object.keys(r.req).forEach(sid=>{
         const ub=(hash(SEED+u+sid)%46)-24;
@@ -1753,7 +1755,9 @@ const GLOSS=[['Readiness','The share of required skills where a person meets the
  ['Misinformed','Confident but wrong. The riskiest gap: correct the misconception first.'],['Uninformed','Doesn\u2019t know and knows it. Fix with training.'],
  ['Outcome','A result the mission depends on, such as zero safety incidents. Outcomes are linked to the skills that drive them.'],
  ['Knowledge graph','The map of domains, skills, outcomes, roles and the content that teaches each skill.'],
- ['Remediation','A targeted fix assigned to a unit for one skill: a training module, a corrective lesson or coaching reps.']];
+ ['Remediation','A targeted fix assigned to a unit for one skill: a training module, a corrective lesson or coaching reps.'],
+ ['Content package','What Content Curator makes from one document: sections mapped to skills, and drafted lessons, key facts, check questions, misconceptions and practice tasks, each citing the source.'],
+ ['Avatar interview','An optional AI avatar that asks the SME interview questions out loud and drafts the answers into the form for you to approve.']];
 const FAQ=[['Where do I start?','Pick a client and project in the header, then follow the Readiness Engine steps 1 to 6 in the left menu. The Readiness page always shows the current result.'],
  ['How do I add my own organization?','As an Admin, open Clients & projects. Add a client, create a project from the closest industry template, then add people under Users & roles and put them on the project.'],
  ['Why does the score change when I complete a remediation?','Completing a fix re-measures that unit on that skill, so the readiness board, analytics and engine update straight away.'],
@@ -1762,13 +1766,16 @@ const FAQ=[['Where do I start?','Pick a client and project in the header, then f
  ['How do I share a document?','Open Documents and click Details on a file. Share it with people in Muster, who get a notice and an e-mail, or create a secure link with an expiry date, an optional password and a download limit, and e-mail it to anyone.'],
  ['Who gets e-mail notices?','People with an e-mail address and notices turned on in My account. An admin connects the mail server under Email & notices. Notices cover shared documents, new project files, comments, new lessons, remediation, invitations and password resets.'],
  ['Where is my data saved?','On your Muster server: an SQLite database plus a private folder for uploaded files. Everyone on a project sees the same outcomes, lessons, documents and remediation plan.'],
- ['Is the quiz written by AI?','No. Each key fact you enter becomes one question, and the other facts\u2019 answers become the wrong choices.']];
+ ['Is the quiz written by AI?','No. Muster builds each quiz itself: every key fact becomes one question, and the other facts\u2019 answers become the wrong choices. Key facts come from you, or are drafted by Content Curator and approved by you.'],
+ ['How do I turn a document into training?','Open Curate content, pick a project document (Word, PDF, PowerPoint, Excel, text or Markdown) and select Curate. Muster splits it into sections, matches them to your skills and drafts lessons, key facts, check questions, misconceptions and practice tasks. Review each item, approve what is right, then add it to the project and create a formatted training document.'],
+ ['Does Content Curator send my documents to an AI service?','Only if your administrator added an AI key and turned Curator on for your client. Text with Social Security numbers, card numbers, CUI or classification markings is never sent; Muster drafts those locally instead. Without a key, Curator drafts with built-in rules.'],
+ ['What is the avatar interviewer?','An optional AI avatar on Capture knowledge that asks the expert interview questions out loud, one at a time, and drafts each answer into the form. Nothing is saved until you review and approve it. Transcripts are text only; audio is never stored.']];
 function pHelp(D){
   const L=S.role==='learner';
   const steps=(L?[['Check your readiness','My readiness shows every skill your role needs and where you stand.','dashboard'],['Find your documents','Files for your project and anything shared with you.','documents'],['Take a course','Short lessons with a quiz. Rate how sure you are on every answer.','courses'],['Work your tasklist','Hands-on tasks your leader signs off when you have shown the skill.','tasks'],['Take the readiness check','Five questions that update your scores straight away.','measure']]
-   :[['Pick a client and project','Use the Client and Project pickers in the header. Admins add new ones under Clients & projects.','workspace'],['Add your people','Create accounts under Users & roles and put each person on their projects.','users'],['Define outcomes and roles','Say what the mission must achieve, and which skills each role needs at what level.','define'],['Capture knowledge','Import existing files or record a guided expert interview, tagged to skills.','knowledge'],['Check the knowledge graph','Find skills that have no training content yet.','graph'],['Create content','Turn material into short lessons with a quiz built from key facts.','content'],['Assess people','See each unit\u2019s roster and run the confidence-rated readiness check.','measure'],['Remediate gaps','Assign the fix that matches why each gap exists, then mark it complete.','intervene'],['Share documents','Upload files in Documents and share them with people or by secure link.','documents'],['Watch the results','Readiness, Analytics and Tasklists show progress across the program.','analytics']]).filter(x=>allowed().includes(x[2]));
+   :[['Pick a client and project','Use the Client and Project pickers in the header. Admins add new ones under Clients & projects.','workspace'],['Add your people','Create accounts under Users & roles and put each person on their projects.','users'],['Define outcomes and roles','Say what the mission must achieve, and which skills each role needs at what level.','define'],['Capture knowledge','Import existing files or record a guided expert interview, typed or with the AI avatar if your administrator turned it on.','knowledge'],['Curate documents','Turn raw files into draft lessons, key facts and questions, review them, and add the ones you approve.','curate'],['Check the knowledge graph','Find skills that have no training content yet.','graph'],['Create content','Turn material into short lessons with a quiz built from key facts.','content'],['Assess people','See each unit\u2019s roster and run the confidence-rated readiness check.','measure'],['Remediate gaps','Assign the fix that matches why each gap exists, then mark it complete.','intervene'],['Share documents','Upload files in Documents and share them with people or by secure link.','documents'],['Watch the results','Readiness, Analytics and Tasklists show progress across the program.','analytics']]).filter(x=>allowed().includes(x[2]));
   return `<h1>Help & tour</h1><p class="sub">Everything you need to find your way around Muster, as ${L?'a learner':S.role==='admin'?'an administrator':'a unit leader'}.</p>
-  <div class="help-hero"><div class="card" style="margin:0"><h2>Getting started</h2><p class="hint">${L?'Four things to do as a learner.':'Follow these in order the first time; after that, jump to whatever you need.'}</p><ol class="gs">${steps.map(([t,d,pg])=>`<li><div><b>${t}</b><span>${d}</span></div><a class="btn sm" href="#${pg}">Open</a></li>`).join('')}</ol></div>
+  <div class="help-hero"><div class="card" style="margin:0"><h2>Getting started</h2><p class="hint">${L?'Four things to do as a learner.':'Follow these in order the first time; after that, jump to whatever you need.'}</p><ol class="gs">${steps.filter(x=>PAGES[x[2]]).map(([t,d,pg])=>`<li><div><b>${t}</b><span>${d}</span></div><a class="btn sm" href="#${pg}">Open</a></li>`).join('')}</ol></div>
   <div class="tourcard"><h2>Take the guided tour</h2><p>A step-by-step walk through the screens ${L?'a learner uses':'in the order you use them'}. It takes about two minutes, and you can leave at any time with Skip or Esc.</p><button class="btn pri" type="button" data-act="tour">Start the tour</button><p style="font-size:13px">You can restart it any time from <b>? Help</b> in the header.</p></div></div>
   <div class="card"><h2>About the name \u201cMuster\u201d</h2><p class="hint">Why the platform is called Muster, and what the letters can stand for.</p>
   <div class="gloss"><div><b>To muster</b><p>To assemble troops or a crew for inspection, roll call or deployment. A muster is a check of who is present and ready, which is what this platform does for your people.</p></div>
@@ -1792,6 +1799,7 @@ const TOUR_ADMIN=[
  ['engine','.pipe','The Readiness Engine','The six steps at a glance, with live counts. Click any step to open it.'],
  ['define','#outForm','Step 1: outcomes and roles','Say what the mission must achieve and link it to skills. Below, set each role\u2019s required skills and levels.'],
  ['knowledge','#ivForm','Step 2: capture knowledge','Import files or interview an expert with five guided prompts. Interviews can become lesson drafts.'],
+ ['curate','main h1','Curate documents','Optional module: turn manuals, SOPs, decks and spreadsheets into draft lessons, key facts and check questions mapped to your skills. You approve every item before it is added.'],
  ['documents','#upZone','Documents and sharing','Upload files for the project, then open Details to share them with people or by secure link, comment and keep versions.'],
  ['graph','#mapFig','Step 3: the knowledge graph','Roles link to the skills they need, coloured by readiness. The table below flags skills with no content.'],
  ['content','[data-act=newl]','Step 4: create content','Write short lessons and generate a quiz from key facts. Publish to make them available to learners.'],
@@ -1965,11 +1973,12 @@ function runHooks(k,...a){for(const f of HOOKS[k])try{f(...a)}catch(e){console.e
 window.Muster={
   get S(){return S},get page(){return page},get csrf(){return CSRF},get me(){return S.me},
   P:()=>P(),tpl:()=>tpl(),api,toast,openDlg,closeDlg,render:()=>render(),reload:()=>reload(),ESC,skillName:id=>skillName(tpl(),id),IV_PROMPTS,XBTN,
+  save:()=>save(),genQuiz:(f,s)=>genQuiz(f,s),uid:x=>uid(x),refreshDocs:id=>refreshDocs(id),dlUrl:(d,i)=>dlUrl(d,i),
   on(k,f){HOOKS[k].push(f)},
   // add a page to the menu: group is a NAV heading such as 'Administration'; roles who see it
-  addPage(key,label,icon,fn,{group='Administration',roles=['admin'],noProject=true}={}){
+  addPage(key,label,icon,fn,{group='Administration',roles=['admin'],noProject=true,after=''}={}){
     PAGES[key]=[label,icon];EXTRA_PAGES[key]=fn;if(noProject&&!NOPROJ.includes(key))NOPROJ.push(key);
-    for(const r of roles){const g=(NAV[r]||[]).find(x=>x[0]===group);if(g&&!g[1].includes(key))g[1].push(key)}}
+    for(const r of roles){const g=(NAV[r]||[]).find(x=>x[0]===group);if(g&&!g[1].includes(key)){const at=after?g[1].indexOf(after):-1;if(at>=0)g[1].splice(at+1,0,key);else g[1].push(key)}}}
 };
 
 async function api(action,data){
