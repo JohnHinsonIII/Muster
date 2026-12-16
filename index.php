@@ -1003,6 +1003,9 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .tlist td:not(:first-child):not(:nth-child(2)){text-align:center}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink);vertical-align:-3px}
 /* help & tour */
+.about-dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;margin:18px 0 0}.about-dl dt{font-weight:700;color:var(--ink)}.about-dl dd{margin:0;color:var(--slate)}
+.about-credit{border-top:6px solid var(--teal)}.about-name{font-size:24px;font-weight:800;color:var(--ink);margin:6px 0 2px}.about-role{font-weight:700;color:var(--teal-ink);margin:0 0 10px}
+#main.w-lt560 .about-dl{grid-template-columns:minmax(0,1fr)}
 .help-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:stretch;margin-bottom:16px}
 .tourcard{background:var(--hero);color:var(--on-hero);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:10px;justify-content:center}
 .tourcard h2{font-size:22px}
@@ -1445,12 +1448,12 @@ function assignIv(unit,sid,why){
 }
 
 /* ---------- navigation ---------- */
-const PAGES={dashboard:['Readiness','\u25ce'],engine:['Readiness Engine','\u27f3'],documents:['Documents','\u25a3'],define:['Outcomes & roles','1'],knowledge:['Capture knowledge','2'],graph:['Knowledge graph','3'],content:['Create content','4'],measure:['Assess','5'],intervene:['Remediate','6'],analytics:['Analytics','\u25a4'],tasks:['Tasklists','\u2611'],courses:['My courses','\u25b6'],workspace:['Clients & projects','\u25a6'],users:['Users & roles','\u25c9'],mail:['Email & notices','\u2709'],security:['Security & access','\u26bf'],audit:['Audit log','\u2261'],account:['My account','\u25cc'],help:['Help & tour','?']};
+const PAGES={dashboard:['Readiness','\u25ce'],engine:['Readiness Engine','\u27f3'],documents:['Documents','\u25a3'],define:['Outcomes & roles','1'],knowledge:['Capture knowledge','2'],graph:['Knowledge graph','3'],content:['Create content','4'],measure:['Assess','5'],intervene:['Remediate','6'],analytics:['Analytics','\u25a4'],tasks:['Tasklists','\u2611'],courses:['My courses','\u25b6'],workspace:['Clients & projects','\u25a6'],users:['Users & roles','\u25c9'],mail:['Email & notices','\u2709'],security:['Security & access','\u26bf'],audit:['Audit log','\u2261'],account:['My account','\u25cc'],help:['Help & tour','?'],about:['About','i']};
 const NAV={
- admin:[['Overview',['dashboard','engine','documents']],['Readiness Engine',['define','knowledge','graph','content','measure','intervene']],['Insights',['analytics','tasks']],['Administration',['workspace','users','mail','security','audit']],['Support',['help']]],
- leader:[['Overview',['dashboard','engine','documents']],['Readiness Engine',['define','knowledge','graph','content','measure','intervene']],['Insights',['analytics','tasks']],['Support',['help']]],
- learner:[['My readiness',['dashboard','courses','tasks','measure','documents']],['Support',['help']]]};
-const NOPROJ=['workspace','users','mail','security','audit','account','help'];
+ admin:[['Overview',['dashboard','engine','documents']],['Readiness Engine',['define','knowledge','graph','content','measure','intervene']],['Insights',['analytics','tasks']],['Administration',['workspace','users','mail','security','audit']],['Support',['help','about']]],
+ leader:[['Overview',['dashboard','engine','documents']],['Readiness Engine',['define','knowledge','graph','content','measure','intervene']],['Insights',['analytics','tasks']],['Support',['help','about']]],
+ learner:[['My readiness',['dashboard','courses','tasks','measure','documents']],['Support',['help','about']]]};
+const NOPROJ=['workspace','users','mail','security','audit','account','help','about'];
 const allowed=()=>NAV[S.role].flatMap(x=>x[1]).concat(['account']);
 let page='dashboard';
 function navHTML(){
@@ -1801,6 +1804,16 @@ const FAQ=[['Where do I start?','Pick a client and project in the header, then f
  ['Does Content Curator send my documents to an AI service?','Only if your administrator added an AI key and turned Curator on for your client. Text with Social Security numbers, card numbers, CUI or classification markings is never sent; Muster drafts those locally instead. Without a key, Curator drafts with built-in rules.'],
  ['Can I use Muster on an iPad or phone?','Yes. Below 1024 pixels wide (iPad portrait and phones) the menu moves behind the \u2630 button at the top left; tap it to open the menu, and tap a page, the \u00d7 button, outside the menu or Escape to close it. On phones the Client, Project and View as lists are at the top of that menu. On iPad landscape and smaller laptops the sidebar is narrower. Pages rearrange to fit the space they have.'],
  ['What is the avatar interviewer?','An optional AI avatar on Capture knowledge that asks the expert interview questions out loud, one at a time, and drafts each answer into the form. Nothing is saved until you review and approve it. Transcripts are text only; audio is never stored.']];
+function pAbout(){
+  const v=ESC(S.settings.version||''),mods=[PAGES.avatars?'AI avatar interviewer':'',PAGES.curate?'Content Curator':''].filter(Boolean);
+  return `<h1>About Muster</h1><p class="sub">The human readiness platform: know who is ready, and fix what is not.</p>
+  <div class="grid2"><div class="card"><h2>What Muster does</h2><p>Muster measures whether people are ready to do their jobs, not just whether they finished training. It maps the skills each role needs, captures what experts know, builds short lessons, checks knowledge and confidence together, and shows leaders which gaps are dangerous and how to close them.</p>
+   <dl class="about-dl"><dt>Version</dt><dd>Muster v${v}</dd><dt>Optional modules</dt><dd>${mods.length?mods.join(' \u00b7 '):'None installed'}</dd><dt>Built with</dt><dd>PHP and SQLite: one file plus optional module folders. Accessible (WCAG 2.1 AA) and responsive on laptops, iPads and phones.</dd></dl></div>
+  <div class="card about-credit"><h2>Credits</h2><p class="about-name">John H. Hinson III, PhD</p><p class="about-role">Developer and Engineer</p><p>NexaBridge AI</p>
+   <p class="hint" style="margin-top:18px">Design, development and engineering of the Muster platform: the readiness engine and confidence model, the AI avatar interviewer, Content Curator, security design and the documentation set.</p></div></div>
+  <div class="card mt"><h2>Help and support</h2><p>New to Muster? <a class="al" href="#help">Help &amp; tour</a> has a getting-started list, a guided tour, a glossary and answers to common questions.</p>
+   <p class="hint" style="margin-top:10px">\u00a9 2026 John H. Hinson III, PhD \u00b7 NexaBridge AI. All rights reserved.</p></div>`;
+}
 function pHelp(D){
   const L=S.role==='learner';
   const steps=(L?[['Check your readiness','My readiness shows every skill your role needs and where you stand.','dashboard'],['Find your documents','Files for your project and anything shared with you.','documents'],['Take a course','Short lessons with a quiz. Rate how sure you are on every answer.','courses'],['Work your tasklist','Hands-on tasks your leader signs off when you have shown the skill.','tasks'],['Take the readiness check','Five questions that update your scores straight away.','measure']]
@@ -1926,7 +1939,7 @@ function render(){
     cliSel.innerHTML=S.clients.filter(c=>S.projects.some(p=>p.clientId===c.id)||S.me.role==='admin').map(c=>`<option value="${c.id}">${ESC(c.name)}</option>`).join('');cliSel.value=pr.clientId;
     prjSel.innerHTML=S.projects.filter(p=>p.clientId===pr.clientId).map(p=>`<option value="${p.id}">${ESC(p.name)}</option>`).join('');prjSel.value=pr.id}
   nav.innerHTML=navHTML();
-  const fn={dashboard:pDashboard,engine:pEngine,documents:pDocuments,define:pDefine,knowledge:pKnowledge,graph:pGraph,content:pContent,measure:pMeasure,intervene:pIntervene,analytics:pAnalytics,tasks:pTasks,courses:pCourses,workspace:pWorkspace,users:pUsers,mail:pMail,security:pSecurity,audit:pAudit,account:pAccount,help:pHelp}[page]||EXTRA_PAGES[page];
+  const fn={dashboard:pDashboard,engine:pEngine,documents:pDocuments,define:pDefine,knowledge:pKnowledge,graph:pGraph,content:pContent,measure:pMeasure,intervene:pIntervene,analytics:pAnalytics,tasks:pTasks,courses:pCourses,workspace:pWorkspace,users:pUsers,mail:pMail,security:pSecurity,audit:pAudit,account:pAccount,help:pHelp,about:pAbout}[page]||EXTRA_PAGES[page];
   if(!pr&&!NOPROJ.includes(page)){main.innerHTML=noProject();return}
   const D=pr&&!NOPROJ.includes(page)?compute():null;
   if(D&&needsSetup(D)&&SETUP_PAGES.includes(page)){main.innerHTML=setupHTML(D);return}

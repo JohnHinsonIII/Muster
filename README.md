@@ -22,6 +22,12 @@ It splits the document into sections and suggests the skill each one teaches. It
 
 The module lives in `curator/`; delete the folder to remove it. See `curator/README.md`.
 
+### About page (v2.8)
+**Support → About**, after Help & tour and open to every role, shows:
+- what Muster does;
+- the running version and which optional modules are installed;
+- credits: **John H. Hinson III, PhD, Developer and Engineer, NexaBridge AI**.
+
 ### Layout for iPads and laptops (v2.8)
 - **Below 1024 px wide (iPad portrait and phones):** the sidebar becomes a slide-out menu (☰). The header stays on one line, and on phones the Client, Project and View as pickers move to the top of the menu. The menu is keyboard and screen-reader accessible: focus moves in, Escape closes it, and focus returns to ☰.
 - **1024–1439 px (iPad landscape and smaller laptops):** the sidebar is narrower (200 px instead of 240 px).
