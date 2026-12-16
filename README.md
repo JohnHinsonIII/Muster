@@ -3,12 +3,16 @@
 A multi-client workforce readiness platform built around a six-step Readiness Engine:
 **define outcomes → capture knowledge → build the knowledge graph → create content → assess learners → remediate gaps.**
 
-**Current version: 2.8.1.** Version 2 is a **PHP application with an SQLite database**, adding user accounts and roles, document upload and sharing, and e-mail notifications. It is still a single file: `index.php`.
+**Current version: 2.8.2.** Version 2 is a **PHP application with an SQLite database**, adding user accounts and roles, document upload and sharing, and e-mail notifications. It is still a single file: `index.php`.
 
 ![Muster dashboard](screenshot.png)
 
+## What's new in v2.8.2
+- **About moved to the top of the menu.** For every role, **About** is now the first item in the side menu, above Overview (or My readiness for learners). The Support section keeps Help & tour.
+- **Version 2.8.2.** After a deploy, About and the menu footer show **Muster v2.8.2**.
+
 ## What's new in v2.8.1
-- **Version 2.8.1** confirms the deploy end to end. After a successful deploy, **Support → About** and the menu footer show **Muster v2.8.1** on the live site, and every page reloads its scripts and styles automatically.
+- **Version 2.8.1** confirms the deploy end to end. After a successful deploy, **About** (top of the menu) and the menu footer show **Muster v2.8.1** on the live site, and every page reloads its scripts and styles automatically.
 - **Deploy workflow:** the upload is retried up to three times, and `docs/`, `tools/` and `samples/` are no longer uploaded to the web server.
 
 ## What's new in v2.8: Content Curator (optional)
@@ -27,7 +31,7 @@ It splits the document into sections and suggests the skill each one teaches. It
 The module lives in `curator/`; delete the folder to remove it. See `curator/README.md`.
 
 ### About page (v2.8)
-**Support → About**, after Help & tour and open to every role, shows:
+**About**, at the top of the side menu above Overview and open to every role, shows:
 - what Muster does;
 - the running version and which optional modules are installed;
 - credits: **John H. Hinson III, PhD, Developer and Engineer, NexaBridge AI**.

@@ -1,7 +1,7 @@
 <?php
 /**
  * ═══════════════════════════════════════════════════════════════════
- *  Muster — Human Readiness Platform  v2.8.1 (PHP + SQLite)
+ *  Muster — Human Readiness Platform  v2.8.2 (PHP + SQLite)
  *  Multi-client readiness programs, document sharing, e-mail notices,
  *  and user role management in ONE file.
  *  Developed by John H. Hinson III, PhD · NexaBridge AI
@@ -33,7 +33,7 @@ if (PHP_VERSION_ID < 80100 || !extension_loaded('pdo_sqlite')) {
 }
 
 const APP_NAME = 'Muster';
-const APP_VERSION = '2.8.1';
+const APP_VERSION = '2.8.2';
 const ROLES = ['admin' => 'Admin', 'leader' => 'Unit leader', 'learner' => 'Learner'];
 const BLOCKED_EXT = ['php','php3','php4','php5','php7','php8','phtml','phar','pht','phps','cgi','pl','py','rb','sh','bash','exe','dll','com','bat','cmd','msi','vbs','vbe','js','jse','mjs','wsf','wsh','ps1','psm1','scr','jar','htaccess','htpasswd','asp','aspx','jsp','shtml','svg','html','htm','xhtml','hta'];
 const INLINE_MIME = ['application/pdf','image/png','image/jpeg','image/gif','image/webp','text/plain','video/mp4','audio/mpeg'];
@@ -1450,15 +1450,15 @@ function assignIv(unit,sid,why){
 /* ---------- navigation ---------- */
 const PAGES={dashboard:['Readiness','\u25ce'],engine:['Readiness Engine','\u27f3'],documents:['Documents','\u25a3'],define:['Outcomes & roles','1'],knowledge:['Capture knowledge','2'],graph:['Knowledge graph','3'],content:['Create content','4'],measure:['Assess','5'],intervene:['Remediate','6'],analytics:['Analytics','\u25a4'],tasks:['Tasklists','\u2611'],courses:['My courses','\u25b6'],workspace:['Clients & projects','\u25a6'],users:['Users & roles','\u25c9'],mail:['Email & notices','\u2709'],security:['Security & access','\u26bf'],audit:['Audit log','\u2261'],account:['My account','\u25cc'],help:['Help & tour','?'],about:['About','i']};
 const NAV={
- admin:[['Overview',['dashboard','engine','documents']],['Readiness Engine',['define','knowledge','graph','content','measure','intervene']],['Insights',['analytics','tasks']],['Administration',['workspace','users','mail','security','audit']],['Support',['help','about']]],
- leader:[['Overview',['dashboard','engine','documents']],['Readiness Engine',['define','knowledge','graph','content','measure','intervene']],['Insights',['analytics','tasks']],['Support',['help','about']]],
- learner:[['My readiness',['dashboard','courses','tasks','measure','documents']],['Support',['help','about']]]};
+ admin:[['',['about']],['Overview',['dashboard','engine','documents']],['Readiness Engine',['define','knowledge','graph','content','measure','intervene']],['Insights',['analytics','tasks']],['Administration',['workspace','users','mail','security','audit']],['Support',['help']]],
+ leader:[['',['about']],['Overview',['dashboard','engine','documents']],['Readiness Engine',['define','knowledge','graph','content','measure','intervene']],['Insights',['analytics','tasks']],['Support',['help']]],
+ learner:[['',['about']],['My readiness',['dashboard','courses','tasks','measure','documents']],['Support',['help']]]};
 const NOPROJ=['workspace','users','mail','security','audit','account','help','about'];
 const allowed=()=>NAV[S.role].flatMap(x=>x[1]).concat(['account']);
 let page='dashboard';
 function navHTML(){
   const pr=P();
-  return NAV[S.role].map(([sec,ids])=>{ids=pr?ids:ids.filter(i=>NOPROJ.includes(i));return ids.length?`<div class="sec">${sec}</div>`+ids.map(id=>{const [n,ic]=PAGES[id];const lbl=S.role==='learner'&&id==='tasks'?'My tasklist':S.role==='learner'&&id==='measure'?'Readiness check':n;
+  return NAV[S.role].map(([sec,ids])=>{ids=pr?ids:ids.filter(i=>NOPROJ.includes(i));return ids.length?(sec?`<div class="sec">${sec}</div>`:'')+ids.map(id=>{const [n,ic]=PAGES[id];const lbl=S.role==='learner'&&id==='tasks'?'My tasklist':S.role==='learner'&&id==='measure'?'Readiness check':n;
     return `<a href="#${id}" class="${page===id?'on':''}"><span class="step ${/\d/.test(ic)?'':'ic'}">${ic}</span>${lbl}</a>`}).join(''):''}).join('')+
     `<div class="foot">${pr?`${ESC(clientOf(pr).name)} \u00b7 ${ESC(pr.name)}<br>`:''}${ESC(S.me.name)} \u00b7 ${ROLE_NAME[S.me.role]}<br><span id="saveState">${ESC(saveMsg)}</span><br><span title="Application version">Muster v${ESC(S.settings.version||'')}</span></div>`;
 }
