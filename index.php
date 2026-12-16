@@ -1,7 +1,7 @@
 <?php
 /**
  * ═══════════════════════════════════════════════════════════════════
- *  Muster — Human Readiness Platform  v2.8 (PHP + SQLite)
+ *  Muster — Human Readiness Platform  v2.8.1 (PHP + SQLite)
  *  Multi-client readiness programs, document sharing, e-mail notices,
  *  and user role management in ONE file.
  *  Developed by John H. Hinson III, PhD · NexaBridge AI
@@ -33,7 +33,7 @@ if (PHP_VERSION_ID < 80100 || !extension_loaded('pdo_sqlite')) {
 }
 
 const APP_NAME = 'Muster';
-const APP_VERSION = '2.8';
+const APP_VERSION = '2.8.1';
 const ROLES = ['admin' => 'Admin', 'leader' => 'Unit leader', 'learner' => 'Learner'];
 const BLOCKED_EXT = ['php','php3','php4','php5','php7','php8','phtml','phar','pht','phps','cgi','pl','py','rb','sh','bash','exe','dll','com','bat','cmd','msi','vbs','vbe','js','jse','mjs','wsf','wsh','ps1','psm1','scr','jar','htaccess','htpasswd','asp','aspx','jsp','shtml','svg','html','htm','xhtml','hta'];
 const INLINE_MIME = ['application/pdf','image/png','image/jpeg','image/gif','image/webp','text/plain','video/mp4','audio/mpeg'];

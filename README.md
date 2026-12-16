@@ -3,9 +3,13 @@
 A multi-client workforce readiness platform built around a six-step Readiness Engine:
 **define outcomes → capture knowledge → build the knowledge graph → create content → assess learners → remediate gaps.**
 
-Version 2 is a **PHP application with an SQLite database**, adding user accounts and roles, document upload and sharing, and e-mail notifications. It is still a single file: `index.php`.
+**Current version: 2.8.1.** Version 2 is a **PHP application with an SQLite database**, adding user accounts and roles, document upload and sharing, and e-mail notifications. It is still a single file: `index.php`.
 
 ![Muster dashboard](screenshot.png)
+
+## What's new in v2.8.1
+- **Version 2.8.1** confirms the deploy end to end. After a successful deploy, **Support → About** and the menu footer show **Muster v2.8.1** on the live site, and every page reloads its scripts and styles automatically.
+- **Deploy workflow:** the upload is retried up to three times, and `docs/`, `tools/` and `samples/` are no longer uploaded to the web server.
 
 ## What's new in v2.8: Content Curator (optional)
 **Readiness Engine → Curate content** turns unformatted documents into draft training mapped to your skills. It reads:
@@ -95,6 +99,17 @@ then open http://127.0.0.1:8000/.
 
 ## Previous version
 The browser-only demo (localStorage, no server) is kept at `legacy/muster-static.html`.
+
+## Credits
+| Role | Name |
+|---|---|
+| Developer and Engineer | **John H. Hinson III, PhD**, NexaBridge AI |
+
+Muster's design, development and engineering:
+- the Readiness Engine and confidence model;
+- the AI avatar interviewer and Content Curator;
+- the security design;
+- the design and training documentation.
 
 ## Notes
 Sample clients, people and scores are simulated for demonstration. Quizzes are generated from key facts (no AI service writes them); key facts come from you or from Content Curator drafts you approve. The SSO provider and impact-level settings are recorded preferences; connecting a real identity provider needs a separate integration.
