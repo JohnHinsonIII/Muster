@@ -13,14 +13,22 @@ jobs:
   deploy:
     name: Upload Muster over FTP
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Check out the code
         uses: actions/checkout@v4
 
       - name: Check PHP syntax
-        run: php -l index.php
+        run: |
+          php -l index.php
+          find avatar curator -name '*.php' -print0 2>/dev/null | xargs -0 -r -n1 php -l
 
-      - name: Upload to Hostinger
+      # Hostinger's FTP server sometimes drops the data connection mid-upload
+      # ("read ECONNRESET (data socket)"). The upload is retried up to two more
+      # times after a pause; each attempt only sends what is still missing.
+      - name: Upload to Hostinger (attempt 1)
+        id: ftp1
+        continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_HOST }}
@@ -29,8 +37,11 @@ jobs:
           protocol: ftp
           port: 21
           server-dir: /public_html/
+          timeout: 120000
+          log-level: standard
           # Only changed files are uploaded. Files on the server that are not in
-          # the repo (the database, uploads) are never deleted.
+          # the repo (the database, uploads) are never deleted. Documentation,
+          # build tools and source notes stay in GitHub and are not put on the web.
           exclude: |
             **/.git*
             **/.git*/**
@@ -38,5 +49,77 @@ jobs:
             data/**
             muster-data/**
             legacy/**
+            docs/**
+            tools/**
+            samples/**
+            deploy.yml
+            README.md
+            screenshot*.png
+
+      - name: Wait before retrying
+        if: steps.ftp1.outcome == 'failure'
+        run: sleep 45
+
+      - name: Upload to Hostinger (attempt 2)
+        id: ftp2
+        if: steps.ftp1.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          port: 21
+          server-dir: /public_html/
+          timeout: 120000
+          log-level: standard
+          # Only changed files are uploaded. Files on the server that are not in
+          # the repo (the database, uploads) are never deleted. Documentation,
+          # build tools and source notes stay in GitHub and are not put on the web.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            data/**
+            muster-data/**
+            legacy/**
+            docs/**
+            tools/**
+            samples/**
+            deploy.yml
+            README.md
+            screenshot*.png
+
+      - name: Wait before the last try
+        if: steps.ftp1.outcome == 'failure' && steps.ftp2.outcome == 'failure'
+        run: sleep 90
+
+      - name: Upload to Hostinger (attempt 3)
+        if: steps.ftp1.outcome == 'failure' && steps.ftp2.outcome == 'failure'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          port: 21
+          server-dir: /public_html/
+          timeout: 120000
+          log-level: standard
+          # Only changed files are uploaded. Files on the server that are not in
+          # the repo (the database, uploads) are never deleted. Documentation,
+          # build tools and source notes stay in GitHub and are not put on the web.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            data/**
+            muster-data/**
+            legacy/**
+            docs/**
+            tools/**
+            samples/**
+            deploy.yml
             README.md
             screenshot*.png
