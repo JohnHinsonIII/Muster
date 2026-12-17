@@ -3,9 +3,13 @@
 A multi-client workforce readiness platform built around a six-step Readiness Engine:
 **define outcomes → capture knowledge → build the knowledge graph → create content → assess learners → remediate gaps.**
 
-**Current version: 2.8.2.** Version 2 is a **PHP application with an SQLite database**, adding user accounts and roles, document upload and sharing, and e-mail notifications. It is still a single file: `index.php`.
+**Current version: 2.8.3.** Version 2 is a **PHP application with an SQLite database**, adding user accounts and roles, document upload and sharing, and e-mail notifications. It is still a single file: `index.php`.
 
 ![Muster dashboard](screenshot.png)
+
+## What's new in v2.8.3
+- **Credits:** Eric Martin is now credited as Partner on the About page and in this README, alongside John H. Hinson III, PhD.
+- **Version 2.8.3.** After a deploy, About and the menu footer show **Muster v2.8.3**.
 
 ## What's new in v2.8.2
 - **About moved to the top of the menu.** For every role, **About** is now the first item in the side menu, above Overview (or My readiness for learners). The Support section keeps Help & tour.
@@ -34,7 +38,7 @@ The module lives in `curator/`; delete the folder to remove it. See `curator/REA
 **About**, at the top of the side menu above Overview and open to every role, shows:
 - what Muster does;
 - the running version and which optional modules are installed;
-- credits: **John H. Hinson III, PhD, Developer and Engineer, NexaBridge AI**.
+- credits: **John H. Hinson III, PhD, Developer and Engineer, NexaBridge AI**, and **Eric Martin, Partner**.
 
 ### Layout for iPads and laptops (v2.8)
 - **Below 1024 px wide (iPad portrait and phones):** the sidebar becomes a slide-out menu (☰). The header stays on one line, and on phones the Client, Project and View as pickers move to the top of the menu. The menu is keyboard and screen-reader accessible: focus moves in, Escape closes it, and focus returns to ☰.
@@ -108,6 +112,7 @@ The browser-only demo (localStorage, no server) is kept at `legacy/muster-static
 | Role | Name |
 |---|---|
 | Developer and Engineer | **John H. Hinson III, PhD**, NexaBridge AI |
+| Partner | **Eric Martin** |
 
 Muster's design, development and engineering:
 - the Readiness Engine and confidence model;

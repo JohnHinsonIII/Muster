@@ -1,7 +1,7 @@
 <?php
 /**
  * ═══════════════════════════════════════════════════════════════════
- *  Muster — Human Readiness Platform  v2.8.2 (PHP + SQLite)
+ *  Muster — Human Readiness Platform  v2.8.3 (PHP + SQLite)
  *  Multi-client readiness programs, document sharing, e-mail notices,
  *  and user role management in ONE file.
  *  Developed by John H. Hinson III, PhD · NexaBridge AI
@@ -33,7 +33,7 @@ if (PHP_VERSION_ID < 80100 || !extension_loaded('pdo_sqlite')) {
 }
 
 const APP_NAME = 'Muster';
-const APP_VERSION = '2.8.2';
+const APP_VERSION = '2.8.3';
 const ROLES = ['admin' => 'Admin', 'leader' => 'Unit leader', 'learner' => 'Learner'];
 const BLOCKED_EXT = ['php','php3','php4','php5','php7','php8','phtml','phar','pht','phps','cgi','pl','py','rb','sh','bash','exe','dll','com','bat','cmd','msi','vbs','vbe','js','jse','mjs','wsf','wsh','ps1','psm1','scr','jar','htaccess','htpasswd','asp','aspx','jsp','shtml','svg','html','htm','xhtml','hta'];
 const INLINE_MIME = ['application/pdf','image/png','image/jpeg','image/gif','image/webp','text/plain','video/mp4','audio/mpeg'];
@@ -1810,7 +1810,7 @@ function pAbout(){
   <div class="grid2"><div class="card"><h2>What Muster does</h2><p>Muster measures whether people are ready to do their jobs, not just whether they finished training. It maps the skills each role needs, captures what experts know, builds short lessons, checks knowledge and confidence together, and shows leaders which gaps are dangerous and how to close them.</p>
    <dl class="about-dl"><dt>Version</dt><dd>Muster v${v}</dd><dt>Optional modules</dt><dd>${mods.length?mods.join(' \u00b7 '):'None installed'}</dd><dt>Built with</dt><dd>PHP and SQLite: one file plus optional module folders. Accessible (WCAG 2.1 AA) and responsive on laptops, iPads and phones.</dd></dl></div>
   <div class="card about-credit"><h2>Credits</h2><p class="about-name">John H. Hinson III, PhD</p><p class="about-role">Developer and Engineer</p><p>NexaBridge AI</p>
-   <p class="hint" style="margin-top:18px">Design, development and engineering of the Muster platform: the readiness engine and confidence model, the AI avatar interviewer, Content Curator, security design and the documentation set.</p></div></div>
+   <p class="hint" style="margin-top:18px">Design, development and engineering of the Muster platform: the readiness engine and confidence model, the AI avatar interviewer, Content Curator, security design and the documentation set.</p><p class="about-name" style="margin-top:18px">Eric Martin</p><p class="about-role">Partner</p></div></div>
   <div class="card mt"><h2>Help and support</h2><p>New to Muster? <a class="al" href="#help">Help &amp; tour</a> has a getting-started list, a guided tour, a glossary and answers to common questions.</p>
    <p class="hint" style="margin-top:10px">\u00a9 2026 John H. Hinson III, PhD \u00b7 NexaBridge AI. All rights reserved.</p></div>`;
 }
